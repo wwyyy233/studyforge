@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyForge · Universal Interactive Study Workbench</title>
+  <style>
+    /* ==================== DESIGN TOKENS ==================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --teal-900: #134e4a;
+      --teal-800: #115e59;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --amber-800: #92400e;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-body: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-strong: #475569;
+
+      --teal-900: #ccfbf1;
+      --teal-800: #5eead4;
+      --teal-700: #14b8a6;
+      --teal-600: #2dd4bf;
+      --teal-100: #115e59;
+      --teal-50: #042f2e;
+
+      --indigo-700: #a5b4fc;
+      --indigo-600: #6366f1;
+      --indigo-100: #312e81;
+      --indigo-50: #1e1b4b;
+
+      --emerald-700: #6ee7b7;
+      --emerald-600: #34d399;
+      --emerald-100: #064e3b;
+      --emerald-50: #022c22;
+
+      --amber-800: #fde68a;
+      --amber-600: #fbbf24;
+      --amber-100: #78350f;
+      --amber-50: #2d1604;
+
+      --rose-700: #fda4af;
+      --rose-100: #881337;
+      --rose-50: #2d0a14;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 20px; }
+
+    /* ==================== HEADER ==================== */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #4f46e5);
+      color: #fff; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm); flex-shrink: 0;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; line-height: 1.2; color: var(--text); }
+    .brand p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-stat {
+      font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      background: var(--emerald-50); border: 1px solid var(--emerald-100); color: var(--emerald-700);
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn, .btn-primary, .btn-outline, .btn-danger, .btn-amber {
+      border-radius: 10px; font-size: 12.5px; font-weight: 700; padding: 7px 12px;
+      cursor: pointer; transition: all 0.16s; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .btn:hover, .btn-outline:hover { background: var(--surface-alt); border-color: var(--border-strong); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0f766e, #4f46e5); color: #fff; border-color: transparent;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-amber { background: var(--amber-50); color: var(--amber-800); border-color: var(--amber-100); }
+    .btn-amber:hover { background: var(--amber-100); }
+    .btn-danger { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-100); }
+    .btn-danger:hover { background: var(--rose-100); }
+    .btn-mastered { background: var(--emerald-100); border-color: var(--emerald-500); color: var(--emerald-700); }
+
+    .segmented {
+      display: inline-flex; flex-wrap: wrap; gap: 2px;
+      background: var(--surface-alt); padding: 3px; border-radius: 11px; border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+      cursor: pointer; transition: all 0.18s; white-space: nowrap;
+    }
+    .segmented button:hover { color: var(--text); }
+    .segmented button.active { background: #0f766e; color: #fff; box-shadow: var(--shadow-sm); }
+
+    .nav-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px;
+      border-top: 1px solid var(--border); scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      font-size: 13.8px; font-weight: 700; padding: 8px 14px; border-radius: 11px;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.18s;
+    }
+    .nav-tab:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-tab.active { background: var(--teal-50); color: var(--teal-800); border-color: var(--teal-100); }
+
+    /* ==================== MAIN ==================== */
+    main { flex: 1; padding: 24px 0 56px; }
+    .view { display: none; animation: fadeIn 0.2s ease-out; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .section-header h2 { font-size: 21px; font-weight: 800; color: var(--text); }
+    .section-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+
+    /* ==================== HOME / UPLOAD ==================== */
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 22px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0369a1 52%, #4338ca 100%);
+      color: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+    }
+    .hero-banner h2 { font-size: 22px; font-weight: 900; line-height: 1.28; }
+    .hero-banner p { font-size: 13.5px; opacity: 0.94; margin-top: 7px; max-width: 860px; line-height: 1.62; }
+
+    .dropzone {
+      border: 2px dashed var(--teal-500); background: var(--teal-50); border-radius: 16px;
+      padding: 26px 18px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .dropzone strong { display: block; font-size: 15px; color: var(--teal-800); margin-bottom: 5px; }
+    .dropzone span { font-size: 12.5px; color: var(--text-muted); }
+
+    .import-bar {
+      margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+    .import-status {
+      margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--teal-700); min-height: 20px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--teal-600); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .form-textarea { min-height: 135px; resize: vertical; }
+
+    /* Unit Library Cards */
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+    .unit-card {
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .unit-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--teal-500); }
+    .badge-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .badge-teal { background: var(--teal-100); color: var(--teal-800); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-700); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-700); }
+
+    /* ==================== TAB 1: ADAPTIVE-DEPTH INLINE MIND MAP ==================== */
+    .mm-viewport {
+      position: relative; width: 100%; height: 700px;
+      background-color: var(--surface);
+      background-image: radial-gradient(var(--border-strong) 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+      cursor: grab; user-select: none; touch-action: none;
+    }
+    .mm-viewport:active { cursor: grabbing; }
+    @media (max-width: 768px) { .mm-viewport { height: 560px; } }
+
+    .mm-toolbar {
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; pointer-events: none;
+    }
+    .mm-tool-group {
+      pointer-events: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      background: var(--surface); padding: 5px 6px; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: var(--shadow-md);
+    }
+    .mm-tool-btn {
+      border: 1px solid transparent; background: transparent; color: var(--text-body);
+      font-size: 12.2px; font-weight: 700; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .mm-tool-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .mm-tool-btn.primary { background: var(--teal-50); color: var(--teal-800); border-color: var(--teal-100); }
+    .mm-zoom-readout { font-size: 12px; font-weight: 800; color: var(--teal-800); min-width: 46px; text-align: center; }
+
+    .mm-hint-pill {
+      position: absolute; bottom: 12px; right: 14px; z-index: 15;
+      background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 11.5px;
+      padding: 5px 12px; border-radius: 999px; pointer-events: none;
+    }
+    .mm-stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    .mm-svg-layer { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+
+    .mm-node {
+      position: absolute; border-radius: 12px; padding: 9px 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: box-shadow 0.18s, transform 0.14s;
+    }
+    .mm-node:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .mm-node-l0 { background: linear-gradient(135deg, #115e59, #4338ca); color: #fff; box-shadow: var(--shadow-md); }
+    .mm-node-l1-a { background: #0f766e; color: #fff; border: 2px solid #115e59; }
+    .mm-node-l1-b { background: #4f46e5; color: #fff; border: 2px solid #4338ca; }
+    .mm-node-l2-a { background: var(--teal-50); color: var(--text); border: 1.5px solid var(--teal-500); }
+    .mm-node-l2-b { background: var(--indigo-50); color: var(--text); border: 1.5px solid var(--indigo-600); }
+    .mm-node-l3 { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm); }
+
+    /* Inline Rich Explanation Card (rendered at leaf depth + 1, whatever depth that is!) */
+    .mm-node-detail {
+      background: var(--surface); color: var(--text); border: 1.5px solid var(--teal-500);
+      border-radius: 14px; padding: 14px 15px; box-shadow: var(--shadow-lg);
+      cursor: default; flex-direction: column; align-items: stretch; gap: 9px; user-select: text;
+    }
+    .mm-node-detail.alt { border-color: var(--indigo-600); }
+    .mm-node-detail:hover { transform: none; }
+    .mm-l4-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .mm-l4-close {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; cursor: pointer;
+    }
+    .mm-l4-close:hover { background: var(--rose-100); color: var(--rose-700); }
+    .mm-l4-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 12px; line-height: 1.5;
+    }
+    .mm-l4-box.flow { background: linear-gradient(135deg, var(--teal-50), var(--indigo-50)); border-color: var(--teal-100); }
+    .mm-l4-box.exam { background: var(--amber-50); border-color: var(--amber-100); color: var(--amber-800); }
+    .mm-l4-box-title { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+    .mm-l4-img {
+      width: 100%; height: 145px; object-fit: contain; background: #fff;
+      border-radius: 8px; border: 1px solid var(--border); display: block;
+    }
+
+    .mm-title { font-size: 12.8px; font-weight: 700; line-height: 1.3; }
+    .mm-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; line-height: 1.25; }
+    .mm-toggle-badge {
+      flex-shrink: 0; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16); background: #fff; color: #0f172a;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .mm-leaf-hint {
+      font-size: 10.5px; font-weight: 700; color: var(--teal-800); background: var(--teal-50);
+      border: 1px solid var(--teal-100); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; cursor: pointer;
+    }
+    .mm-leaf-hint.open { background: #0f766e; color: #fff; border-color: #115e59; }
+
+    .flow-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .flow-step-pill {
+      background: var(--surface); border: 1px solid var(--teal-500); color: var(--text);
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .flow-step-num {
+      width: 16px; height: 16px; border-radius: 50%; background: #0f766e; color: #fff;
+      font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .flow-arrow { color: var(--teal-600); font-weight: 900; font-size: 11px; }
+
+    /* ==================== TAB 2: ILLUSTRATED NOTES ==================== */
+    .note-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 24px;
+    }
+    .note-card-header {
+      padding: 16px 22px; color: #fff; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hdr-0 { background: linear-gradient(90deg, #0f766e, #10b981); }
+    .hdr-1 { background: linear-gradient(90deg, #4f46e5, #2563eb); }
+    .hdr-2 { background: linear-gradient(90deg, #0d9488, #0891b2); }
+    .hdr-3 { background: linear-gradient(90deg, #6d28d9, #4f46e5); }
+    .hdr-4 { background: linear-gradient(90deg, #b45309, #f59e0b); }
+    .hdr-5 { background: linear-gradient(90deg, #be123c, #ea580c); }
+
+    .note-card-body {
+      padding: 22px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; align-items: start;
+    }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 900px) { .col-6 { grid-column: span 12; } }
+
+    .visual-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .visual-box svg { width: 100%; height: auto; display: block; }
+    .figure-frame {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; text-align: center;
+    }
+    .figure-frame img {
+      max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 7px;
+      background: #fff; display: block; margin: 0 auto;
+    }
+    .figure-caption { font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+    .figure-source {
+      display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700;
+      color: var(--teal-700); text-decoration: underline;
+    }
+
+    .info-box { padding: 14px 16px; border-radius: var(--radius-md); font-size: 13.8px; margin-bottom: 12px; }
+    .info-box:last-child { margin-bottom: 0; }
+    .info-teal { background: var(--teal-50); border: 1px solid var(--teal-100); }
+    .info-indigo { background: var(--indigo-50); border: 1px solid var(--indigo-100); }
+    .info-amber { background: var(--amber-50); border: 1px solid var(--amber-100); }
+    .info-emerald { background: var(--emerald-50); border: 1px solid var(--emerald-100); }
+    .info-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .info-box p { color: var(--text-body); line-height: 1.65; }
+    .info-box ul { padding-left: 18px; color: var(--text-body); }
+    .info-box li { margin-bottom: 5px; }
+
+    .subtopic-block {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .subtopic-block h5 { font-size: 13.2px; font-weight: 800; color: var(--teal-800); margin-bottom: 4px; }
+
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-col {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .compare-col h5 { font-size: 13px; font-weight: 800; color: var(--teal-800); margin-bottom: 5px; }
+
+    /* ==================== TAB 3: VOCABULARY, FLASHCARDS & QUIZ ==================== */
+    .vocab-controls {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+      gap: 12px; margin-bottom: 20px;
+    }
+    .vocab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .fc-banner {
+      background: linear-gradient(135deg, var(--teal-50), var(--indigo-50));
+      border: 1.5px solid var(--teal-100); border-radius: var(--radius-md);
+      padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 16px; }
+    .fc-scene { perspective: 1100px; height: 235px; }
+    .fc-scene.focus { max-width: 560px; width: 100%; height: 300px; margin: 0 auto; }
+    .fc-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d; cursor: pointer;
+    }
+    .fc-inner.is-flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .fc-front { background: var(--surface); border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); }
+    .fc-front:hover { border-color: var(--teal-500); box-shadow: var(--shadow-md); }
+    .fc-back {
+      transform: rotateY(180deg); color: #fff; box-shadow: var(--shadow-md);
+      background: linear-gradient(135deg, #115e59, #0d9488);
+    }
+    .fc-back.alt { background: linear-gradient(135deg, #4338ca, #4f46e5); }
+
+    .focus-deck-controls {
+      max-width: 560px; margin: 16px auto 0; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow-x: auto; box-shadow: var(--shadow-sm);
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 12px 16px;
+      font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: top; }
+
+    /* Quiz Stage */
+    .quiz-setup-box {
+      background: linear-gradient(135deg, var(--teal-50), var(--indigo-50));
+      border: 1.5px solid var(--teal-100); border-radius: var(--radius-lg);
+      padding: 16px 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .quiz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .quiz-lbl { font-size: 12.5px; font-weight: 800; color: var(--text-body); min-width: 72px; }
+    .quiz-stage-card {
+      max-width: 680px; margin: 0 auto; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-md);
+    }
+    .quiz-progress-track { width: 100%; height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 10px 0 18px; }
+    .quiz-progress-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #4f46e5); transition: width 0.3s ease; }
+    .quiz-options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+    @media (max-width: 640px) { .quiz-options-grid { grid-template-columns: 1fr; } }
+    .quiz-opt-btn {
+      text-align: left; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .quiz-opt-btn:hover:not(:disabled) { border-color: var(--teal-500); background: var(--teal-50); }
+    .quiz-opt-btn.correct { background: var(--emerald-50); border-color: var(--emerald-500); color: var(--emerald-700); }
+    .quiz-opt-btn.wrong { background: var(--rose-50); border-color: var(--rose-600); color: var(--rose-700); }
+    .quiz-feedback-box {
+      margin-top: 14px; padding: 13px 15px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); font-size: 13.5px;
+    }
+    .btn-ok { border: none; background: #10b981; color: #fff; font-weight: 800; padding: 10px 20px; border-radius: 10px; cursor: pointer; }
+    .btn-no { border: none; background: #ef4444; color: #fff; font-weight: 800; padding: 10px 20px; border-radius: 10px; cursor: pointer; }
+
+    /* ==================== TAB 4: Q&A ACCORDIONS ==================== */
+    .qa-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 12px;
+    }
+    .qa-btn {
+      width: 100%; text-align: left; background: transparent; border: none; padding: 16px 20px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; cursor: pointer;
+      color: var(--text);
+    }
+    .qa-btn:hover { background: var(--surface-alt); }
+    .qa-icon {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--surface-alt);
+      color: var(--text-body); font-weight: 800; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .qa-answer {
+      display: none; padding: 15px 20px 18px; border-top: 1px solid var(--border);
+      background: var(--teal-50); font-size: 14px; color: var(--text-body); line-height: 1.65;
+    }
+    .qa-answer.open { display: block; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-ftr { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 120; display: none; box-shadow: var(--shadow-md);
+    }
+    .toast.show { display: block; }
+
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 16px 20px; text-align: center; font-size: 12px; color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand" onclick="goHome()">
+          <div class="brand-badge">SF</div>
+          <div>
+            <h1>StudyForge</h1>
+            <p data-i18n="brandSub">Universal Local-First Study Workbench · 通用互动图文复习工作台</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="pill-stat" id="global-stats">0 Units · 0 / 0 Mastered</span>
+
+          <!-- UI Language Switcher (EN / Bilingual / 中文) -->
+          <div class="segmented" role="group" aria-label="Interface Language">
+            <button id="uilang-en" onclick="setUILang('en')">EN</button>
+            <button id="uilang-bilingual" class="active" onclick="setUILang('bilingual')">中/EN</button>
+            <button id="uilang-zh" onclick="setUILang('zh')">中文</button>
+          </div>
+
+          <button class="btn" id="ai-key-btn" onclick="openAISettingsModal()">🧠 AI Key</button>
+          <button class="btn" onclick="openAIPromptModal()" data-i18n="btnPrompt">✨ AI Prompt</button>
+          <button class="btn" onclick="openExportModal()" data-i18n="btnExport">💾 Export</button>
+          <button class="btn" id="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+      </div>
+
+      <!-- Unit Sub-Tabs (visible when a unit is open) -->
+      <nav class="nav-tabs" id="unit-nav-tabs" style="display:none;" aria-label="Unit Tabs">
+        <button class="nav-tab" onclick="goHome()" data-i18n="tabLibrary">← Library</button>
+        <button class="nav-tab active" id="stab-mindmap" onclick="setSubTab('mindmap')" data-i18n="tabMindMap">🧠 Mind Map</button>
+        <button class="nav-tab" id="stab-notes" onclick="setSubTab('notes')" data-i18n="tabNotes">📖 Illustrated Notes</button>
+        <button class="nav-tab" id="stab-vocab" onclick="setSubTab('vocab')" data-i18n="tabVocab">📚 Flashcards &amp; Quiz</button>
+        <button class="nav-tab" id="stab-qa" onclick="setSubTab('qa')" data-i18n="tabQA">❓ Q&amp;A</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="container">
+
+    <!-- ==================== VIEW 1: HOME / LIBRARY ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-banner">
+          <h2 data-i18n="heroTitle">Turn Any Slides, PDFs or Notes into an Illustrated Study Guide</h2>
+          <p data-i18n="heroDesc">100% browser-local &amp; privacy-first. Drop PDF, Markdown, TXT, CSV/TSV, HTML, or JSON files to build Adaptive-Depth Mind Maps, Illustrated Note Cards (with auto SVG flows &amp; Wikimedia diagrams), 3D Flashcards, Random Quizzes, and Source-First Q&amp;As.</p>
+        </div>
+
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+          <strong data-i18n="dropTitle">📁 Click or Drag &amp; Drop Study Files Here (PDF / Markdown / TXT / CSV / HTML / JSON)</strong>
+          <span data-i18n="dropSub">Smart PDF layout parser reconstructs slide headings, cleans URLs/page numbers, and adapts hierarchy depth to your file.</span>
+          <input type="file" id="file-input" multiple accept=".md,.markdown,.txt,.csv,.tsv,.html,.htm,.json,.pdf" style="display:none;" onchange="handleFileInput(event)" />
+        </div>
+
+        <div class="import-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <label style="font-size:12.5px; color:var(--text-body); font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chk-auto-open" checked /> <span data-i18n="chkAutoOpen">Auto-open imported unit</span>
+            </label>
+            <label style="font-size:12.5px; color:var(--teal-700); font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chk-use-ai" checked /> <span data-i18n="chkUseAI">Use AI Summary (when Key is set)</span>
+            </label>
+            <label style="font-size:12.5px; color:var(--indigo-600); font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chk-auto-img" checked /> <span data-i18n="chkAutoImg">Auto-fetch Wikimedia diagrams</span>
+            </label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-outline" onclick="loadSampleDemo()" data-i18n="btnDemo">✨ Try Illustrated Sample Demo</button>
+            <button class="btn-primary" onclick="openMegaQuiz()" data-i18n="btnMegaQuiz">🏆 Cross-Unit Mega Quiz</button>
+          </div>
+        </div>
+        <div class="import-status" id="import-status"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="pasteHdr">📋 Quick Paste Notes / Markdown / CSV</h3>
+          <div class="form-group">
+            <label class="form-label" for="paste-title" data-i18n="pasteTitleLbl">Unit Title</label>
+            <input type="text" id="paste-title" class="form-input" data-i18n-placeholder="pasteTitlePh" placeholder="e.g., Cell Biology: Structure & Organelles" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="paste-body" data-i18n="pasteBodyLbl">Content (## / ### / #### headings, bullets, Term: Definition, Q:/A:, or CSV)</label>
+            <textarea id="paste-body" class="form-textarea" data-i18n-placeholder="pasteBodyPh" placeholder="## Cell Theory&#10;### Historical Microscopists&#10;- **Robert Hooke**: Coined 'cells' in 1665.&#10;### Core Tenets&#10;1. All organisms have 1+ cells -> 2. Basic unit of life -> 3. Pre-existing cells&#10;Q: What are the three tenets of Cell Theory?&#10;A: 1) All organisms have 1+ cells; 2) Basic unit of life; 3) Arise from pre-existing cells."></textarea>
+          </div>
+          <button class="btn-primary" onclick="importPasted()" data-i18n="btnBuildUnit">➕ Build Study Unit</button>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="libraryHdr">📚 Your Study Library</h3>
+          <div id="library-empty" style="font-size:13.5px; color:var(--text-muted); padding:18px 0;" data-i18n="libraryEmpty">
+            No units yet. Upload a file above, paste notes on the left, or click Try Illustrated Sample Demo.
+          </div>
+          <div class="unit-grid" id="library-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE UNIT WORKSPACE ==================== -->
+    <section id="view-unit" class="view">
+      <div class="section-header" style="margin-bottom:16px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="badge-pill badge-teal" id="unit-source-badge">NOTES</span>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="unit-meta-line"></span>
+          </div>
+          <h2 id="active-unit-title">Unit Title</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn-amber" id="btn-fetch-imgs" onclick="enrichUnitImages(true)" data-i18n="btnFetchImgs">🖼️ Fetch Diagrams</button>
+          <button class="btn-primary" id="btn-ai-enhance" onclick="enhanceActiveUnitWithAI()" data-i18n="btnAIEnhance">✨ AI Deep Summary</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: ADAPTIVE-DEPTH INLINE MIND MAP -->
+      <div id="panel-mindmap">
+        <div class="mm-viewport" id="mm-viewport">
+          <div class="mm-toolbar">
+            <div class="mm-tool-group">
+              <button class="mm-tool-btn" onclick="zoomMM(-0.15)" title="Zoom Out">➖</button>
+              <span class="mm-zoom-readout" id="mm-zoom-label">100%</span>
+              <button class="mm-tool-btn" onclick="zoomMM(0.15)" title="Zoom In">➕</button>
+              <button class="mm-tool-btn primary" onclick="fitMM()" data-i18n="mmFit">🎯 Fit View</button>
+            </div>
+            <div class="mm-tool-group">
+              <button class="mm-tool-btn primary" onclick="expandAllMM()" data-i18n="mmExpand">📂 Expand Branches</button>
+              <button class="mm-tool-btn primary" onclick="expandAllDetailsMM()" data-i18n="mmExpandDetails">💡 Expand All Details</button>
+              <button class="mm-tool-btn" onclick="collapseMM()" data-i18n="mmCollapse">📁 Outline Only</button>
+            </div>
+          </div>
+          <div class="mm-stage" id="mm-stage">
+            <svg class="mm-svg-layer" id="mm-svg"></svg>
+            <div id="mm-nodes"></div>
+          </div>
+          <div class="mm-hint-pill" data-i18n="mmHint">🖱️ Scroll to zoom · Drag blank space to pan · Click leaf nodes for inline explanation &amp; diagram</div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: ILLUSTRATED NOTES -->
+      <div id="panel-notes" style="display:none;">
+        <div id="notes-output"></div>
+      </div>
+
+      <!-- SUB-TAB 3: FLASHCARDS, RANDOM QUIZ & GLOSSARY -->
+      <div id="panel-vocab" style="display:none;">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="vocabHdr">📚 Vocabulary, 3D Flashcards &amp; Random Self-Test</h2>
+            <p data-i18n="vocabSub">Flip cards in Focus or Grid view, switch Front/Back direction, browse Glossary Table, or run a shuffled quiz.</p>
+          </div>
+          <div class="segmented">
+            <button id="vmode-cards" class="active" onclick="setVocabView('cards')" data-i18n="vmodeCards">🃏 Flashcards</button>
+            <button id="vmode-quiz" onclick="setVocabView('quiz')" data-i18n="vmodeQuiz">🎯 Random Quiz</button>
+            <button id="vmode-table" onclick="setVocabView('table')" data-i18n="vmodeTable">📋 Glossary Table</button>
+          </div>
+        </div>
+
+        <div class="vocab-controls" id="vocab-controls-box">
+          <div class="fc-banner" id="fc-banner">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span style="font-size:12.5px; font-weight:800; color:var(--teal-800);" data-i18n="fcFrontLbl">Card Front:</span>
+              <div class="segmented" style="background:var(--surface);">
+                <button id="fc-dir-term" class="active" onclick="setFcDir('term')" data-i18n="fcDirTerm">Term → Definition</button>
+                <button id="fc-dir-def" onclick="setFcDir('def')" data-i18n="fcDirDef">Definition → Term</button>
+              </div>
+            </div>
+            <div class="segmented" style="background:var(--surface);">
+              <button id="fc-layout-focus" class="active" onclick="setFcLayout('focus')" data-i18n="fcFocus">🎯 Focus Deck</button>
+              <button id="fc-layout-grid" onclick="setFcLayout('grid')" data-i18n="fcGrid">🧱 Card Grid</button>
+            </div>
+          </div>
+          <div class="vocab-row">
+            <input type="text" id="card-search" class="form-input" style="max-width:360px;" oninput="renderVocab()" data-i18n-placeholder="searchPh" placeholder="🔍 Search terms or definitions..." />
+            <button class="btn-outline" onclick="shuffleActiveDeck()" data-i18n="btnShuffle">🔀 Shuffle Deck</button>
+          </div>
+        </div>
+
+        <div id="vocab-output"></div>
+      </div>
+
+      <!-- SUB-TAB 4: Q&A (SOURCE QUESTIONS FIRST + PRACTICE) -->
+      <div id="panel-qa" style="display:none;">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="qaHdr">❓ Questions &amp; Model Answers (Source Questions First)</h2>
+            <p data-i18n="qaSub">Prioritizes example questions &amp; review prompts found inside your uploaded file, followed by supplementary practice questions.</p>
+          </div>
+          <button class="btn-outline" onclick="toggleAllQA()" data-i18n="btnToggleQA">Expand / Collapse All</button>
+        </div>
+        <div id="qa-output"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CROSS-UNIT MEGA QUIZ ==================== -->
+    <section id="view-mega" class="view">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="megaHdr">🏆 Cross-Unit Mega Quiz</h2>
+          <p data-i18n="megaSub">Active recall randomized across every unit in your StudyForge library.</p>
+        </div>
+        <button class="btn-outline" onclick="goHome()" data-i18n="btnBackLib">← Back to Library</button>
+      </div>
+      <div id="mega-quiz-output"></div>
+    </section>
+
+  </main>
+
+  <footer data-i18n="footerTxt">
+    StudyForge · 100% Client-Side Single-File Workbench · Notes, progress &amp; optional API key stay exclusively in your browser. Optional scientific diagrams are fetched directly from Wikimedia Commons with clickable source attribution.
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="modal-title" style="font-size:16.5px; font-weight:800;">Modal</h3>
+        <button class="btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+      <div class="modal-ftr" id="modal-ftr"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'studyforge_v4_state';
+
+    // ==================== BILINGUAL I18N DICTIONARY (EN / ZH / BILINGUAL) ====================
+    const I18N = {
+      brandSub: { en: 'Universal Local-First Study Workbench', zh: '通用离线互动图文复习工作台' },
+      btnPrompt: { en: '✨ AI Prompt', zh: '✨ AI 提示词' },
+      btnExport: { en: '💾 Export', zh: '💾 导出备份' },
+      tabLibrary: { en: '← Library', zh: '← 返回书库' },
+      tabMindMap: { en: '🧠 Mind Map', zh: '🧠 思维导图' },
+      tabNotes: { en: '📖 Illustrated Notes', zh: '📖 图文笔记' },
+      tabVocab: { en: '📚 Flashcards & Quiz', zh: '📚 词卡与自测' },
+      tabQA: { en: '❓ Q&A', zh: '❓ 原题与问答' },
+      heroTitle: { en: 'Turn Any Slides, PDFs or Notes into an Illustrated Study Guide', zh: '将任意课件、PDF 或笔记一键转为高颜值互动复习指南' },
+      heroDesc: {
+        en: '100% browser-local & privacy-first. Drop PDF, Markdown, TXT, CSV/TSV, HTML, or JSON files to build Adaptive-Depth Mind Maps, Illustrated Note Cards (auto SVG flows & Wikimedia diagrams), 3D Flashcards, Random Quizzes, and Source-First Q&As.',
+        zh: '100% 浏览器本地运行，零数据上传。拖入 PDF / Markdown / TXT / CSV / HTML / JSON，自动生成自适应层级思维导图、图文结合笔记卡（自动 SVG 流程图 + Wikimedia 科学配图）、3D 翻转卡、随机自测与原题优先问答。'
+      },
+      dropTitle: { en: '📁 Click or Drag & Drop Study Files Here (PDF / MD / TXT / CSV / HTML / JSON)', zh: '📁 点击或拖拽学习文件到此处（支持 PDF / MD / TXT / CSV / HTML / JSON）' },
+      dropSub: { en: 'Smart PDF layout parser reconstructs slide headings, cleans URLs/page numbers, and adapts tree depth to your file.', zh: '智能 PDF 排版解析器可还原标题与要点、清理页码网址，并根据文件内容自动适配思维导图层级。' },
+      chkAutoOpen: { en: 'Auto-open imported unit', zh: '导入后自动打开' },
+      chkUseAI: { en: 'Use AI Summary (when Key is set)', zh: '使用 AI 深度总结（已填 Key 时）' },
+      chkAutoImg: { en: 'Auto-fetch Wikimedia diagrams', zh: '自动匹配 Wikimedia 科学配图' },
+      btnDemo: { en: '✨ Try Illustrated Sample Demo', zh: '✨ 体验图文示例 Demo' },
+      btnMegaQuiz: { en: '🏆 Cross-Unit Mega Quiz', zh: '🏆 跨单元总测验' },
+      pasteHdr: { en: '📋 Quick Paste Notes / Markdown / CSV', zh: '📋 快速粘贴笔记 / Markdown / CSV' },
+      pasteTitleLbl: { en: 'Unit Title', zh: '单元标题' },
+      pasteTitlePh: { en: 'e.g., Cell Biology: Structure & Organelles', zh: '例如：细胞生物学：结构与细胞器' },
+      pasteBodyLbl: { en: 'Content (## / ### / #### headings, bullets, Term: Definition, Q:/A:, or CSV)', zh: '内容（支持 ## / ### / #### 任意多级标题、项目符号、术语: 定义、Q:/A: 或 CSV）' },
+      pasteBodyPh: { en: 'Paste Markdown, lecture notes, or CSV here...', zh: '在此粘贴 Markdown、课件笔记或 CSV...' },
+      btnBuildUnit: { en: '➕ Build Study Unit', zh: '➕ 生成复习单元' },
+      libraryHdr: { en: '📚 Your Study Library', zh: '📚 我的复习书库' },
+      libraryEmpty: { en: 'No units yet. Upload a file above, paste notes on the left, or try the Sample Demo.', zh: '暂无复习单元。请在上方拖入文件、左侧粘贴笔记，或点击体验图文示例 Demo。' },
+      btnFetchImgs: { en: '🖼️ Fetch Diagrams', zh: '🖼️ 匹配科学配图' },
+      btnAIEnhance: { en: '✨ AI Deep Summary', zh: '✨ AI 深度重总结' },
+      mmFit: { en: '🎯 Fit View', zh: '🎯 适应整体' },
+      mmExpand: { en: '📂 Expand Branches', zh: '📂 展开全部分支' },
+      mmExpandDetails: { en: '💡 Expand All Details', zh: '💡 展开全部详解' },
+      mmCollapse: { en: '📁 Outline Only', zh: '📁 仅看大纲' },
+      mmHint: { en: '🖱️ Scroll to zoom · Drag blank space to pan · Click leaf nodes for inline details', zh: '🖱️ 滚轮缩放 · 拖动空白处平移 · 点击任意末端节点在导图内展开图文详解' },
+      vocabHdr: { en: '📚 Vocabulary, 3D Flashcards & Random Self-Test', zh: '📚 词汇表、3D 翻转记忆卡与随机自测' },
+      vocabSub: { en: 'Flip cards in Focus or Grid view, switch Front/Back direction, browse Glossary Table, or run a shuffled quiz.', zh: '支持逐张精背/卡片墙平铺、正反面切换、完整词汇表检索，以及真随机打乱自测。' },
+      vmodeCards: { en: '🃏 Flashcards', zh: '🃏 翻转记忆卡' },
+      vmodeQuiz: { en: '🎯 Random Quiz', zh: '🎯 随机打乱自测' },
+      vmodeTable: { en: '📋 Glossary Table', zh: '📋 完整词汇表' },
+      fcFrontLbl: { en: 'Card Front:', zh: '卡片正面：' },
+      fcDirTerm: { en: 'Term → Definition', zh: '看术语 → 猜解析' },
+      fcDirDef: { en: 'Definition → Term', zh: '看解析 → 猜术语' },
+      fcFocus: { en: '🎯 Focus Deck', zh: '🎯 逐张精背' },
+      fcGrid: { en: '🧱 Card Grid', zh: '🧱 卡片墙' },
+      searchPh: { en: '🔍 Search terms or definitions...', zh: '🔍 搜索术语或释义...' },
+      btnShuffle: { en: '🔀 Shuffle Deck', zh: '🔀 打乱顺序' },
+      qaHdr: { en: '❓ Questions & Model Answers (Source Questions First)', zh: '❓ 原题与拓展问答（优先提取文件原题）' },
+      qaSub: { en: 'Prioritizes example questions & review prompts found inside your file, followed by supplementary practice questions.', zh: '优先展示并详解上传文件中出现的例题/思考题，再补充紧扣考点的拓展练习题。' },
+      btnToggleQA: { en: 'Expand / Collapse All', zh: '全部展开 / 收起' },
+      megaHdr: { en: '🏆 Cross-Unit Mega Quiz', zh: '🏆 跨单元综合总测验' },
+      megaSub: { en: 'Active recall randomized across every unit in your StudyForge library.', zh: '跨书库所有单元随机抽题洗牌测试，支持错题重测。' },
+      btnBackLib: { en: '← Back to Library', zh: '← 返回书库' },
+      footerTxt: {
+        en: 'StudyForge · 100% Client-Side Single-File Workbench · Notes, progress & optional API key stay exclusively in your browser. Diagrams via Wikimedia Commons.',
+        zh: 'StudyForge · 100% 纯前端单文件离线复习工具 · 笔记、掌握进度与可选 API Key 仅保存在本地浏览器；科学配图来自 Wikimedia Commons。'
+      },
+      // Dynamic strings used in renderers
+      openBtn: { en: '📖 Open', zh: '📖 打开' },
+      mapBtn: { en: '🧠 Map', zh: '🧠 导图' },
+      chapterTag: { en: 'SECTION', zh: '核心章节' },
+      coreExpl: { en: '📖 Core Explanation & Mechanism', zh: '📖 核心机制与详解' },
+      subtopicsHdr: { en: '📂 Subtopics Breakdown', zh: '📂 子主题拆解' },
+      detailsHdr: { en: '🧩 Detailed Concepts & Examples', zh: '🧩 要点与实例' },
+      compareHdr: { en: '⚖️ Key Comparison', zh: '⚖️ 核心对比' },
+      examTipHdr: { en: '🎯 High-Yield Exam Tip', zh: '🎯 高频考点与避坑' },
+      flowHdr: { en: '🔄 Process & Sequence Diagram', zh: '🔄 流程与时序图解' },
+      inlineDetail: { en: '💡 Inline Explanation', zh: '💡 深度图文解析' },
+      closeBtn: { en: 'Close ✕', zh: '收起 ✕' },
+      infoBtn: { en: 'Info', zh: '详解' },
+      hideBtn: { en: 'Hide', zh: '收起' },
+      sourceQ: { en: '📌 Source File Question', zh: '📌 文件原题 / 例题' },
+      practiceQ: { en: '✨ Practice Question', zh: '✨ 拓展巩固练习' },
+      modelAns: { en: 'Model Answer', zh: '参考解析' },
+      mastered: { en: '✅ Mastered', zh: '✅ 已掌握' },
+      markMastered: { en: '☐ Mark Mastered', zh: '☐ 标记已掌握' },
+      flipHint: { en: '👆 Click to flip', zh: '👆 点击翻转' },
+      flipBack: { en: '🔄 Flip back', zh: '🔄 点击翻回' },
+      prevBtn: { en: '⬅️ Prev', zh: '⬅️ 上一张' },
+      nextBtn: { en: 'Next ➡️', zh: '下一张 ➡️' },
+      quizMode: { en: 'Mode:', zh: '题型：' },
+      quizMC: { en: '📝 Multiple Choice', zh: '📝 四选一快测' },
+      quizRecall: { en: '🧠 Self-Recall', zh: '🧠 抽卡回忆自评' },
+      quizPrompt: { en: 'Prompt:', zh: '方向：' },
+      quizCount: { en: 'Count:', zh: '题量：' },
+      quizStart: { en: '🔀 Shuffle & Start Quiz', zh: '🔀 随机打乱开测' },
+      quizReady: { en: 'Ready to Test Your Memory?', zh: '准备好检验掌握度了吗？' },
+      quizReadySub: { en: 'Fisher-Yates randomized order with instant rationale & Retry Missed Only.', zh: '真随机洗牌测试，附即时解析与错题一键重测。' },
+      quizReport: { en: 'Quiz Report', zh: '自测成绩报告' },
+      quizRetryMissed: { en: '🔁 Retry Missed', zh: '🔁 只重测错题' },
+      quizRestart: { en: '🔀 Restart Shuffled', zh: '🔀 重新洗牌全测' },
+      quizPerfect: { en: '🎉 Perfect Score! Zero missed items!', zh: '🎉 满分通关！零错题！' },
+      quizShowAns: { en: '👀 Show Answer', zh: '👀 显示答案' },
+      quizMissedBtn: { en: '❌ Missed', zh: '❌ 没记住' },
+      quizGotItBtn: { en: '✅ Got It', zh: '✅ 记住了' },
+      quizCorrect: { en: '✅ Correct!', zh: '✅ 回答正确！' },
+      quizWrong: { en: '❌ Correct Answer:', zh: '❌ 正确答案：' }
+    };
+
+    function t(key, sep = ' · ') {
+      const entry = I18N[key];
+      if (!entry) return key;
+      if (state.uiLang === 'en') return entry.en;
+      if (state.uiLang === 'zh') return entry.zh;
+      // Avoid duplicating leading emoji in bilingual mode
+      const zhClean = entry.zh.replace(/^[\u{1F300}-\u{1FAFF}←➕💾✨🧠📖📚❓🏆📁🖼️🎯📂💡🔍🔀📌✅☐👆🔄⬅️➡️📝👀❌🎉⚖️🧩]+\s*/u, '');
+      return `${entry.en}${sep}${zhClean}`;
+    }
+
+    const AI_MARKDOWN_PROMPT = `Convert the following study material into detailed, exam-ready StudyForge Markdown:
+1. Include a single # Unit Title.
+2. Dynamically structure ## Major Sections, ### Subtopics, and #### Sub-subtopics based strictly on the actual hierarchy and density of the source file — do NOT force a fixed number of sections or fixed 4-level mind map depth.
+3. Do NOT only output bare "Term: one-line definition" flashcards! Under each section/subtopic:
+   - Write full, clear explanation paragraphs covering core mechanisms, cause-and-effect, comparisons, and concrete examples from the file.
+   - Show step-by-step processes using arrows (Step 1 -> Step 2 -> Step 3).
+   - Include concise bullet points formatted as "- **Term**: concise definition" for auto-generating Flashcards.
+4. Where a diagram helps understanding, include a Markdown image line like: ![Diagram caption](https://...)
+5. Q&A section (strict priority):
+   - First, extract and thoroughly answer ALL example questions, review questions, or case studies that actually appear in the source file.
+   - Afterwards, append 2-4 supplementary practice questions covering key exam traps.
+   - Format every pair as "Q: ..." and "A: ..." on separate lines.
+6. Remove slide noise, page numbers, garbled characters, raw URLs, and boilerplate.`;
+
+    const state = {
+      units: [],
+      mastered: {},
+      dark: false,
+      uiLang: 'bilingual', // 'en' | 'bilingual' | 'zh'
+      activeUnitId: null,
+      subTab: 'mindmap',
+      vocabView: 'cards',
+      fcDir: 'term',
+      fcLayout: 'focus',
+      fcIdx: 0,
+      deckOrder: {},
+      aiConfig: {
+        provider: 'gemini',
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        lang: 'auto'
+      }
+    };
+
+    const quizState = {
+      active: false, finished: false, isMega: false,
+      type: 'mc', dir: 'term2def', count: 10,
+      questions: [], idx: 0, score: 0,
+      answered: false, picked: null, recallRevealed: false, missed: []
+    };
+
+    const mmState = {
+      scale: 0.88, tx: 26, ty: 56, dragging: false, sx: 0, sy: 0,
+      bounds: { w: 1450, h: 640 }
+    };
+
+    // ==================== UTILITIES ====================
+    function uid(p = 'id') { return p + '_' + Math.random().toString(36).slice(2, 9); }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmtText(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== STORAGE, THEME & UI LANGUAGE ====================
+    function saveState() {
+      try {
+        const toSave = {
+          ...state,
+          units: state.units.map(u => ({ ...u, rawSource: (u.rawSource || '').slice(0, 32000) }))
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) { console.warn('Storage quota warning:', e); }
+      updateChrome();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('studyforge_v3_state');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.units)) state.units = parsed.units;
+          if (parsed.mastered) state.mastered = parsed.mastered;
+          if (parsed.aiConfig) state.aiConfig = { ...state.aiConfig, ...parsed.aiConfig };
+          if (typeof parsed.dark === 'boolean') state.dark = parsed.dark;
+          if (parsed.uiLang) state.uiLang = parsed.uiLang;
+        }
+      } catch (e) { console.warn(e); }
+      document.body.classList.toggle('dark', state.dark);
+      applyUILanguage();
+    }
+
+    function setUILang(lang) {
+      state.uiLang = lang;
+      saveState();
+      applyUILanguage();
+      // Refresh whichever view is currently visible
+      if (state.activeUnitId) {
+        updateUnitHeaderMeta();
+        if (state.subTab === 'mindmap') { renderMM(); setTimeout(fitMM, 30); }
+        else if (state.subTab === 'notes') renderNotes();
+        else if (state.subTab === 'vocab') renderVocab();
+        else if (state.subTab === 'qa') renderQA();
+      } else if (document.getElementById('view-mega').classList.contains('active')) {
+        renderQuizUI(true);
+      } else {
+        renderLibrary();
+      }
+    }
+
+    function applyUILanguage() {
+      ['en', 'bilingual', 'zh'].forEach(k => {
+        const b = document.getElementById('uilang-' + k);
+        if (b) b.classList.toggle('active', state.uiLang === k);
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const sep = (el.tagName === 'P' || el.tagName === 'FOOTER') ? ' / ' : ' · ';
+        el.textContent = t(key, sep);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.setAttribute('placeholder', t(key, ' / '));
+      });
+      updateChrome();
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle('dark', state.dark);
+      saveState();
+    }
+
+    function updateChrome() {
+      const total = state.units.reduce((acc, u) => acc + (u.cards ? u.cards.length : 0), 0);
+      const m = Object.keys(state.mastered).filter(k => state.mastered[k]).length;
+      const statsEl = document.getElementById('global-stats');
+      if (statsEl) {
+        statsEl.textContent = state.uiLang === 'zh'
+          ? `${state.units.length} 个单元 · 已掌握 ${m} / ${total}`
+          : `${state.units.length} Unit${state.units.length === 1 ? '' : 's'} · ${m} / ${total} Mastered`;
+      }
+      const themeBtn = document.getElementById('theme-btn');
+      if (themeBtn) {
+        themeBtn.textContent = state.dark
+          ? (state.uiLang === 'zh' ? '☀️ 浅色' : '☀️ Light')
+          : (state.uiLang === 'zh' ? '🌙 深色' : '🌙 Dark');
+      }
+      const hasKey = !!(state.aiConfig && state.aiConfig.apiKey && state.aiConfig.apiKey.trim());
+      const aiBtn = document.getElementById('ai-key-btn');
+      if (aiBtn) {
+        aiBtn.textContent = hasKey
+          ? (state.uiLang === 'zh' ? '🧠 AI 已就绪' : '🧠 AI Ready')
+          : (state.uiLang === 'zh' ? '🧠 AI 密钥' : '🧠 AI Key');
+        aiBtn.style.borderColor = hasKey ? 'var(--emerald-500)' : '';
+        aiBtn.style.color = hasKey ? 'var(--emerald-700)' : '';
+      }
+    }
+
+    // ==================== MODALS ====================
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-ftr').innerHTML = footerHtml || `<button class="btn-primary" onclick="closeModal()">${state.uiLang === 'zh' ? '关闭' : 'Close'}</button>`;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+    function openAISettingsModal() {
+      const c = state.aiConfig;
+      const isZh = state.uiLang === 'zh';
+      openModal(
+        isZh ? '🧠 可选 AI 智能总结设置 (BYOK)' : '🧠 Optional AI Summarizer (BYOK)',
+        `<p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          ${isZh
+            ? '不填 Key 也能用升级版离线解析引擎与 Wikimedia 自动配图；填入自己的 API Key 后，浏览器将直连官方接口生成深度机制解析、动态层级导图、翻转卡与原题问答（Key 仅保存在本地 localStorage）。'
+            : 'Works offline with our upgraded local parser + Wikimedia diagrams. Adding your own API key calls the official API directly from your browser to synthesize deep explanations, adaptive-depth mind maps, flashcards & source-first Q&As.'}
+        </p>
+        <div class="form-group"><label class="form-label">${isZh ? '服务商 Provider' : 'Provider'}</label>
+          <select id="ai-provider" class="form-select" onchange="onAIProvChange(this.value)">
+            <option value="gemini" ${c.provider === 'gemini' ? 'selected' : ''}>Google Gemini API (aistudio.google.com/apikey)</option>
+            <option value="openai" ${c.provider === 'openai' ? 'selected' : ''}>OpenAI-Compatible (OpenAI / Groq / DeepSeek / Ollama)</option>
+          </select></div>
+        <div class="form-group"><label class="form-label">${isZh ? 'API Key（仅存于本地浏览器）' : 'API Key (browser localStorage only)'}</label>
+          <input type="password" id="ai-key" class="form-input" value="${esc(c.apiKey)}" placeholder="AIza... or sk-..." /></div>
+        <div class="form-group"><label class="form-label">${isZh ? '模型名称 Model' : 'Model Name'}</label>
+          <input type="text" id="ai-model" class="form-input" value="${esc(c.model)}" placeholder="gemini-2.5-flash" /></div>
+        <div class="form-group" id="ai-ep-grp" style="display:${c.provider === 'openai' ? 'block' : 'none'};"><label class="form-label">Endpoint URL</label>
+          <input type="text" id="ai-endpoint" class="form-input" value="${esc(c.endpoint)}" /></div>
+        <div class="form-group"><label class="form-label">${isZh ? 'AI 生成内容语言' : 'AI Output Language'}</label>
+          <select id="ai-lang" class="form-select">
+            <option value="auto" ${c.lang === 'auto' ? 'selected' : ''}>Match Source Document / 跟随原文件</option>
+            <option value="bilingual" ${c.lang === 'bilingual' ? 'selected' : ''}>Bilingual (EN + 中文双语对照)</option>
+            <option value="zh" ${c.lang === 'zh' ? 'selected' : ''}>中文详解 + 英文专业术语</option>
+            <option value="en" ${c.lang === 'en' ? 'selected' : ''}>English Only</option>
+          </select></div>`,
+        `<button class="btn-danger" onclick="clearAIKey()">${isZh ? '清除 Key' : 'Remove Key'}</button>
+         <button class="btn-outline" onclick="closeModal()">${isZh ? '取消' : 'Cancel'}</button>
+         <button class="btn-primary" onclick="saveAIConfig()">${isZh ? '保存设置' : 'Save Settings'}</button>`
+      );
+    }
+    function onAIProvChange(v) {
+      document.getElementById('ai-ep-grp').style.display = v === 'openai' ? 'block' : 'none';
+      document.getElementById('ai-model').value = v === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini';
+    }
+    function saveAIConfig() {
+      state.aiConfig = {
+        provider: document.getElementById('ai-provider').value,
+        apiKey: document.getElementById('ai-key').value.trim().replace(/^["']|["']$/g, ''),
+        model: document.getElementById('ai-model').value.trim() || 'gemini-2.5-flash',
+        endpoint: (document.getElementById('ai-endpoint')?.value || 'https://api.openai.com/v1/chat/completions').trim(),
+        lang: document.getElementById('ai-lang').value
+      };
+      saveState();
+      closeModal();
+      showToast(state.aiConfig.apiKey ? (state.uiLang === 'zh' ? 'AI 密钥已保存！' : 'AI Summarizer ready!') : 'Key cleared.');
+    }
+    function clearAIKey() { state.aiConfig.apiKey = ''; saveState(); closeModal(); showToast('API key removed.'); }
+
+    function openAIPromptModal() {
+      const isZh = state.uiLang === 'zh';
+      openModal(
+        isZh ? '✨ 复制内置 AI 格式化提示词' : '✨ Copy AI Formatting Prompt',
+        `<p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+          ${isZh ? '将下方提示词与课件一起发给 ChatGPT / Gemini / Claude，再把生成结果粘贴到首页左侧即可。' : 'Paste this prompt with your slides into ChatGPT / Gemini / Claude, then paste the output into Quick Paste.'}
+         </p>
+         <textarea class="form-textarea" id="ai-prompt-box" readonly style="min-height:195px;">${esc(AI_MARKDOWN_PROMPT)}</textarea>`,
+        `<button class="btn-outline" onclick="closeModal()">${isZh ? '关闭' : 'Close'}</button>
+         <button class="btn-primary" onclick="copyAIPrompt()">📋 ${isZh ? '复制提示词' : 'Copy Prompt'}</button>`
+      );
+    }
+    function copyAIPrompt() {
+      const box = document.getElementById('ai-prompt-box');
+      box.select();
+      try { document.execCommand('copy'); showToast(state.uiLang === 'zh' ? '已复制提示词！' : 'Prompt copied!'); } catch (e) { showToast('Copy manually.'); }
+    }
+
+    function openExportModal() {
+      const isZh = state.uiLang === 'zh';
+      openModal(
+        isZh ? '💾 导出备份 / 清空书库' : '💾 Export / Backup Library',
+        `<p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          ${isZh ? '下载包含所有单元、配图与掌握进度的完整 .json 备份文件，或清空本地书库。' : 'Download a full .json backup of your units, diagrams & mastery progress, or reset your local library.'}
+         </p>
+         <div style="display:flex; gap:10px; flex-wrap:wrap;">
+           <button class="btn-primary" onclick="downloadJsonBackup()">⬇️ ${isZh ? '下载 JSON 备份' : 'Download JSON Backup'}</button>
+           <button class="btn-danger" onclick="confirmClearLibrary()">🗑️ ${isZh ? '清空书库' : 'Clear Library'}</button>
+         </div>`,
+        `<button class="btn-outline" onclick="closeModal()">${isZh ? '关闭' : 'Close'}</button>`
+      );
+    }
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify({ units: state.units, mastered: state.mastered }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'studyforge-backup.json';
+      a.click();
+      showToast('Backup downloaded!');
+    }
+    function confirmClearLibrary() {
+      const isZh = state.uiLang === 'zh';
+      openModal(
+        isZh ? '⚠️ 确认清空书库' : '⚠️ Confirm Clear Library',
+        `<p style="font-size:13.5px; color:var(--text-body);">${isZh ? '确定要删除当前浏览器中所有已导入单元和掌握进度吗？' : 'Delete all imported study units and mastery progress from this browser?'}</p>`,
+        `<button class="btn-outline" onclick="closeModal()">${isZh ? '取消' : 'Cancel'}</button>
+         <button class="btn-danger" onclick="clearAllUnits()">${isZh ? '确认清空' : 'Yes, Clear Everything'}</button>`
+      );
+    }
+    function clearAllUnits() {
+      state.units = [];
+      state.mastered = {};
+      saveState();
+      closeModal();
+      goHome();
+      showToast('Library cleared.');
+    }
+
+    // ==================== LAYOUT-AWARE PDF EXTRACTOR ====================
+    function repairAndExtractUrls(str) {
+      const found = [];
+      const normalized = str.replace(/(https?:\/\/[^\s"'<>]+(?:\s+[A-Za-z0-9_%./-]{1,22})*?\.(?:png|jpe?g|svg|webp|gif))/gi, (match) => {
+        const healed = match.replace(/\s+/g, '');
+        if (/^https?:\/\/\S+\.(png|jpe?g|svg|webp|gif)$/i.test(healed)) {
+          found.push(healed);
+          return ' ';
+        }
+        return match;
+      });
+      const cleaned = normalized
+        .replace(/https?:\/\/\S+/gi, ' ')
+        .replace(/\b[A-Za-z0-9_%-]{8,}\.(?:png|jpe?g|svg|webp|gif)\b/gi, ' ');
+      return { text: cleaned, urls: [...new Set(found)] };
+    }
+
+    function stripSlideCitationsAndNoise(line) {
+      let s = String(line || '')
+        .replace(/\uFFFD/g, '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!s) return '';
+      s = s.replace(/\b\d{1,3}\s+Figure\s+\d+(?:\.\d+)*\s+from\b.*$/i, '');
+      s = s.replace(/\bFigure\s+\d+(?:\.\d+)*\s+from\b.*$/i, '');
+      s = s.replace(/\b(?:ANIMAL PHYSIOLOGY|Campbell Biology)\b.*?(?:Press|Edition|Inc\.?)/gi, '');
+      s = s.replace(/\b\d{1,2}\s+[A-Z][a-z]+,\s*[A-Z]\.\s*\(\d{4}\).*$/g, '');
+      s = s.replace(/\b\d{1,2}\s+Robert Hooke's microscope\..*$/i, '');
+      s = s.replace(/©\s*\d{4}.*$/i, '');
+      s = s.replace(/\s+\d{1,3}\s*$/, '');
+      s = s.replace(/([a-zA-Z])\s+-\s+([a-zA-Z])/g, '$1-$2');
+      s = s.replace(/\s+/g, ' ').trim();
+      if (/^(\d+\s*\/\s*\d+|\d+|page\s*\d+(\s*of\s*\d+)?)$/i.test(s)) return '';
+      if (/^(©|\(c\)|copyright|all rights reserved)/i.test(s)) return '';
+      if (s.length <= 2) return '';
+      return s;
+    }
+
+    async function extractPdfStructured(file, onStatus) {
+      if (!window.pdfjsLib) {
+        onStatus('Loading pdf.js…');
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          s.onload = res;
+          s.onerror = () => rej(new Error('Could not load pdf.js (check internet connection).'));
+          document.head.appendChild(s);
+        });
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
+      const allFontSizes = [];
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        onStatus(`Reading PDF ${i} / ${pdf.numPages}…`);
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const lineBuckets = new Map();
+        for (const it of content.items) {
+          const txt = (it.str || '').trim();
+          if (!txt) continue;
+          const fs = Math.abs(it.transform ? (it.transform[0] || it.transform[3] || 12) : 12);
+          const y = it.transform ? Math.round(it.transform[5] / 5) * 5 : 0;
+          const x = it.transform ? it.transform[4] : 0;
+          if (fs > 4 && fs < 80) allFontSizes.push(Math.round(fs));
+          if (!lineBuckets.has(y)) lineBuckets.set(y, []);
+          lineBuckets.get(y).push({ x, fs, txt });
+        }
+        const sortedYs = [...lineBuckets.keys()].sort((a, b) => b - a);
+        const visualLines = sortedYs.map(y => {
+          const items = lineBuckets.get(y).sort((a, b) => a.x - b.x);
+          const maxFs = Math.max(...items.map(k => k.fs));
+          const text = items.map(k => k.txt).join(' ').replace(/\s+/g, ' ').trim();
+          return { text, fs: maxFs };
+        });
+        pages.push({ pageNum: i, lines: visualLines });
+      }
+
+      allFontSizes.sort((a, b) => a - b);
+      const medianFs = allFontSizes.length ? allFontSizes[Math.floor(allFontSizes.length * 0.5)] : 14;
+      const mdLines = [];
+
+      for (const p of pages) {
+        const rawPageStr = p.lines.map(l => l.text).join('\n');
+        const { urls } = repairAndExtractUrls(rawPageStr);
+        let slideTitle = '';
+        const bodyBullets = [];
+
+        for (let idx = 0; idx < p.lines.length; idx++) {
+          const { text, fs } = p.lines[idx];
+          const urlRes = repairAndExtractUrls(text);
+          const subParts = urlRes.text.split(/\s*[•▪■●◦]\s*/).map(stripSlideCitationsAndNoise).filter(Boolean);
+          for (let j = 0; j < subParts.length; j++) {
+            const seg = subParts[j];
+            if (!slideTitle && idx <= 2 && j === 0 && seg.length >= 3 && seg.length <= 85 && (fs >= medianFs * 1.18 || !/[.?!]$/.test(seg))) {
+              slideTitle = seg.replace(/[:：]\s*$/, '');
+            } else if (fs >= medianFs * 1.12 && seg.length <= 65 && !/[.?!]$/.test(seg) && slideTitle) {
+              bodyBullets.push('### ' + seg.replace(/[:：]\s*$/, ''));
+            } else {
+              bodyBullets.push(seg);
+            }
+          }
+        }
+
+        if (slideTitle) mdLines.push(`## ${slideTitle}`);
+        for (const b of bodyBullets) {
+          if (b.startsWith('### ')) {
+            mdLines.push(b);
+          } else if (/\b1\.\s+.+\b2\.\s+/.test(b)) {
+            b.split(/(?=\b\d+\.\s+)/).map(s => s.trim()).filter(Boolean).forEach(it => mdLines.push(`- ${it}`));
+          } else {
+            mdLines.push(`- ${b}`);
+          }
+        }
+        if (urls.length) mdLines.push(`![${slideTitle || 'Slide Diagram'}](${urls[0]})`);
+        mdLines.push('');
+      }
+      return mdLines.join('\n');
+    }
+
+    function htmlToCleanMarkdown(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script,style,noscript').forEach(el => el.remove());
+      const out = [];
+      doc.body.querySelectorAll('h1,h2,h3,h4,p,li,img').forEach(el => {
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'img' && el.src && /^https?:\/\//i.test(el.src)) {
+          out.push(`![${el.alt || 'Diagram'}](${el.src})`);
+        } else {
+          const tStr = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!tStr) return;
+          if (tag === 'h1') out.push('# ' + tStr);
+          else if (tag === 'h2') out.push('## ' + tStr);
+          else if (tag === 'h3') out.push('### ' + tStr);
+          else if (tag === 'h4') out.push('#### ' + tStr);
+          else if (tag === 'li') out.push('- ' + tStr);
+          else out.push(tStr);
+        }
+      });
+      return out.length ? out.join('\n') : (doc.body ? doc.body.innerText : '');
+    }
+
+    // ==================== ADAPTIVE-DEPTH MIND MAP BUILDER ====================
+    function smartCleanRawText(text) {
+      const cleaned = String(text || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/\uFFFD/g, '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n');
+
+      const expanded = [];
+      for (const raw of cleaned.split('\n')) {
+        if (/^!\[.*\]\(.*\)$/.test(raw.trim())) { expanded.push(raw.trim()); continue; }
+        const { text: noUrl, urls } = repairAndExtractUrls(raw);
+        if (/^#{1,6}\s+/.test(noUrl.trim())) { expanded.push(noUrl.trim()); continue; }
+        const parts = noUrl.includes('•')
+          ? noUrl.split(/\s*•\s*/).map(stripSlideCitationsAndNoise).filter(Boolean)
+          : [stripSlideCitationsAndNoise(noUrl)].filter(Boolean);
+        parts.forEach((p, idx) => {
+          if (idx === 0 && parts.length > 1 && p.length < 65 && !/^[-*#]/.test(p) && !/[.?!]$/.test(p)) {
+            expanded.push('## ' + p.replace(/[:：]$/, ''));
+          } else {
+            expanded.push(parts.length > 1 && !/^[-*#]/.test(p) ? '- ' + p : p);
+          }
+        });
+        urls.forEach(u => expanded.push(`![Reference Diagram](${u})`));
+      }
+
+      const freq = new Map();
+      expanded.forEach(l => {
+        const k = l.toLowerCase();
+        if (k.length >= 5 && k.length <= 75 && !k.startsWith('#') && !k.startsWith('![')) {
+          freq.set(k, (freq.get(k) || 0) + 1);
+        }
+      });
+      return expanded.filter(l => (freq.get(l.toLowerCase()) || 0) < 4).join('\n');
+    }
+
+    function normalizeTitleKey(str) {
+      return String(str || '').toLowerCase().replace(/\(\d{4}\s*[–-]\s*\d{4}\)/g, '').replace(/[^a-z0-9\u4e00-\u9fa5]+/g, ' ').trim();
+    }
+
+    // Recursively build mind map nodes of ANY depth (2, 3, 4, 5+ levels) matching the file's real structure!
+    function buildSubtopicNodes(subtopics, branchTopic, parentSection, depth) {
+      return subtopics.map(st => {
+        const nestedKids = (st.subtopics && st.subtopics.length)
+          ? buildSubtopicNodes(st.subtopics, branchTopic, parentSection, depth + 1)
+          : [];
+
+        // Attach leaf concepts if present
+        const termKids = [];
+        (st.keyTerms || []).slice(0, 5).forEach(kt => {
+          termKids.push({
+            id: uid('n'), topic: branchTopic, label: kt.term, sub: '',
+            detail: {
+              desc: kt.def,
+              steps: (st.steps && st.steps.length) ? st.steps : (parentSection.steps || []),
+              examTip: st.examTip || parentSection.examTip || '',
+              image: st.image || parentSection.image || null
+            },
+            detailExpanded: false
+          });
+        });
+
+        const allKids = [...nestedKids, ...termKids];
+        if (!allKids.length) {
+          // This subtopic itself is a leaf node — attach inline detail directly to it!
+          return {
+            id: uid('n'), topic: branchTopic, label: st.title, sub: '',
+            detail: {
+              desc: st.summary || (st.points || []).join(' · '),
+              steps: st.steps || parentSection.steps || [],
+              examTip: st.examTip || parentSection.examTip || '',
+              image: st.image || parentSection.image || null
+            },
+            detailExpanded: false
+          };
+        }
+
+        return {
+          id: uid('n'), topic: branchTopic, label: st.title, sub: `${allKids.length}`,
+          expanded: depth <= 1,
+          children: allKids
+        };
+      });
+    }
+
+    function buildMindMapFromSections(unitTitle, sections) {
+      let firstLeafAutoOpened = false;
+      function autoOpenFirstLeaf(node) {
+        if (firstLeafAutoOpened) return;
+        if (!node.children || !node.children.length) {
+          if (node.detail) { node.detailExpanded = true; firstLeafAutoOpened = true; }
+          return;
+        }
+        node.expanded = true;
+        autoOpenFirstLeaf(node.children[0]);
+      }
+
+      const root = {
+        id: uid('n'), topic: 'root', label: unitTitle, sub: `${sections.length} Sections`, expanded: true,
+        children: sections.map((s, sIdx) => {
+          const branchTopic = sIdx % 2 === 0 ? 'a' : 'b';
+
+          // Case 1: Section has explicit nested subtopics (### / ####) -> deeper natural hierarchy!
+          if (s.subtopics && s.subtopics.length) {
+            const subNodes = buildSubtopicNodes(s.subtopics, branchTopic, s, 2);
+            return {
+              id: uid('n'), topic: branchTopic, label: s.title, sub: `${subNodes.length}`,
+              expanded: sIdx < 2,
+              children: subNodes
+            };
+          }
+
+          // Case 2: Section is flat -> build concise leaf concepts directly under the section (2-level tree + inline card)
+          const leafNodes = [];
+          (s.keyTerms || []).slice(0, 6).forEach(kt => {
+            leafNodes.push({
+              id: uid('n'), topic: branchTopic, label: kt.term, sub: '',
+              detail: {
+                desc: kt.def,
+                steps: s.steps || [],
+                examTip: s.examTip || '',
+                image: s.image || null
+              },
+              detailExpanded: false
+            });
+          });
+          if (!leafNodes.length && (s.points || []).length > 1) {
+            s.points.slice(0, 4).forEach(pt => {
+              const colon = pt.match(/^([^:：]{2,36})[:：]\s*(.+)$/);
+              leafNodes.push({
+                id: uid('n'), topic: branchTopic,
+                label: colon ? colon[1].replace(/\*\*/g, '').trim() : (pt.replace(/\*\*/g, '').slice(0, 32) + (pt.length > 32 ? '…' : '')),
+                sub: '',
+                detail: { desc: colon ? colon[2].trim() : pt, steps: s.steps || [], examTip: s.examTip || '', image: s.image || null },
+                detailExpanded: false
+              });
+            });
+          }
+
+          // Case 3: Very simple single-idea section -> section ITSELF is a leaf (only 1 branch level + inline detail!)
+          if (!leafNodes.length) {
+            return {
+              id: uid('n'), topic: branchTopic, label: s.title, sub: '',
+              detail: { desc: s.summary || (s.points || []).join(' · '), steps: s.steps || [], examTip: s.examTip || '', image: s.image || null },
+              detailExpanded: false
+            };
+          }
+
+          return {
+            id: uid('n'), topic: branchTopic, label: s.title, sub: `${leafNodes.length}`,
+            expanded: sIdx < 3,
+            children: leafNodes
+          };
+        })
+      };
+
+      if (root.children.length) autoOpenFirstLeaf(root.children[0]);
+      return root;
+    }
+
+    function buildStructuredUnitLocally(defaultTitle, rawText, sourceType) {
+      const cleaned = smartCleanRawText(rawText);
+      const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
+      let unitTitle = defaultTitle;
+      const rawSections = [];
+      let curSec = null;
+      let curSub = null;
+      let curSubSub = null;
+      const explicitQA = [];
+      let pendingQ = null;
+
+      function getOrMakeSec(title) {
+        const key = normalizeTitleKey(title);
+        if (curSec && normalizeTitleKey(curSec.title) === key) return curSec;
+        const sec = { title, lines: [], subtopics: [], images: [] };
+        rawSections.push(sec);
+        curSec = sec;
+        curSub = null;
+        curSubSub = null;
+        return sec;
+      }
+
+      for (const line of lines) {
+        if (/^#\s+/.test(line)) { unitTitle = line.replace(/^#\s+/, '').trim() || unitTitle; continue; }
+        if (/^##\s+/.test(line)) {
+          const h = line.replace(/^##\s+/, '').trim();
+          if (/^(questions?|review questions?|practice questions?|思考题|课后练习)$/i.test(h)) {
+            curSec = { title: '__QA__', lines: [], subtopics: [], images: [] };
+            curSub = null; curSubSub = null;
+            continue;
+          }
+          getOrMakeSec(h);
+          continue;
+        }
+        if (/^###\s+/.test(line)) {
+          const subT = line.replace(/^###\s+/, '').trim();
+          const sec = (curSec && curSec.title !== '__QA__') ? curSec : getOrMakeSec(subT);
+          curSub = { title: subT, lines: [], subtopics: [] };
+          curSubSub = null;
+          sec.subtopics.push(curSub);
+          continue;
+        }
+        if (/^####+\s+/.test(line)) {
+          const subSubT = line.replace(/^####+\s+/, '').trim();
+          const sec = (curSec && curSec.title !== '__QA__') ? curSec : getOrMakeSec('Core Concepts');
+          if (!curSub) { curSub = { title: subSubT, lines: [], subtopics: [] }; sec.subtopics.push(curSub); }
+          else {
+            curSubSub = { title: subSubT, lines: [], subtopics: [] };
+            curSub.subtopics.push(curSubSub);
+          }
+          continue;
+        }
+
+        const imgM = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgM) {
+          const sec = curSec && curSec.title !== '__QA__' ? curSec : getOrMakeSec('Visual Diagrams');
+          sec.images.push({ alt: imgM[1].trim() || sec.title, url: imgM[2].trim(), sourceText: 'From Uploaded Document', sourceUrl: imgM[2].trim() });
+          continue;
+        }
+
+        const qm = line.match(/^(?:Q|Question|问)\s*\d*[:：]\s*(.+)$/i);
+        if (qm) { pendingQ = { q: qm[1].trim(), a: '', isOriginal: true }; explicitQA.push(pendingQ); continue; }
+        const am = line.match(/^(?:A|Answer|答)\s*[:：]\s*(.+)$/i);
+        if (am && pendingQ) { pendingQ.a = am[1].trim(); pendingQ = null; continue; }
+
+        const textBody = line.replace(/^[-*•+]\s+/, '').trim();
+        if (!textBody) continue;
+
+        if (curSec && curSec.title === '__QA__') {
+          explicitQA.push({ q: textBody, a: 'Review the corresponding section notes above to check all key mechanism points.', isOriginal: true });
+          continue;
+        }
+
+        if (!curSec) getOrMakeSec('Core Concepts');
+        if (curSubSub) curSubSub.lines.push(textBody);
+        else if (curSub) curSub.lines.push(textBody);
+        else curSec.lines.push(textBody);
+      }
+
+      const sections = [];
+      const cards = [];
+      const seenTerms = new Set();
+
+      function pushCard(term, def, secTitle) {
+        const cleanTerm = term.replace(/\*\*/g, '').replace(/[:：]+$/, '').trim();
+        const cleanDef = def.replace(/\*\*/g, '').trim();
+        const k = cleanTerm.toLowerCase();
+        if (cleanTerm.length < 2 || cleanTerm.length > 68 || cleanDef.length < 8 || seenTerms.has(k)) return;
+        seenTerms.add(k);
+        cards.push({ id: uid('c'), term: cleanTerm, def: cleanDef, section: secTitle });
+      }
+
+      function processSubtopic(rawSub, secTitle) {
+        const points = [], keyTerms = [], steps = [];
+        for (const ln of rawSub.lines) {
+          if (/\s*(?:->|→|⟹)\s*/.test(ln)) {
+            ln.split(/\s*(?:->|→|⟹)\s*/).map(x => x.trim()).filter(Boolean).forEach(st => { if (steps.length < 7) steps.push(st); });
+          }
+          const kv = ln.match(/^\*\*([^*]{2,56})\*\*\s*[:：\-—]\s*(.+)$/) || ln.match(/^([A-Z\u4e00-\u9fa5][^:：]{1,42})[:：]\s+(.{8,})$/);
+          if (kv) {
+            keyTerms.push({ term: kv[1].trim(), def: kv[2].trim() });
+            pushCard(kv[1].trim(), kv[2].trim(), secTitle);
+            points.push(`**${kv[1].trim()}**: ${kv[2].trim()}`);
+          } else {
+            points.push(ln);
+          }
+        }
+        const childSubs = (rawSub.subtopics || []).map(cs => processSubtopic(cs, secTitle));
+        const summary = points.map(p => p.replace(/\*\*/g, '')).slice(0, 3).join('. ');
+        if (summary.length >= 12) pushCard(rawSub.title, summary.slice(0, 220), secTitle);
+        return { title: rawSub.title, summary, points, keyTerms, steps, subtopics: childSubs };
+      }
+
+      for (const s of rawSections) {
+        if (!s.lines.length && !s.subtopics.length && !s.images.length) continue;
+
+        const points = [], steps = [], keyTerms = [], paraBits = [], compareItems = [];
+        const processedSubs = s.subtopics.map(st => processSubtopic(st, s.title));
+
+        for (const ln of s.lines) {
+          if (/\s*(?:->|→|⟹)\s*/.test(ln)) {
+            ln.split(/\s*(?:->|→|⟹)\s*/).map(x => x.trim()).filter(Boolean).forEach(st => { if (steps.length < 7) steps.push(st); });
+          }
+          const kv = ln.match(/^\*\*([^*]{2,56})\*\*\s*[:：\-—]\s*(.+)$/) || ln.match(/^([A-Z\u4e00-\u9fa5][^:：]{1,42})[:：]\s+(.{8,})$/);
+          if (kv) {
+            const term = kv[1].trim(), def = kv[2].trim();
+            keyTerms.push({ term, def });
+            pushCard(term, def, s.title);
+            points.push(`**${term}**: ${def}`);
+            if (/prokaryotic|eukaryotic|active|passive|innate|adaptive|tonic|phasic|sympathetic|parasympathetic|smooth|skeletal|aerobic|anaerobic|holometabolous|hemimetabolous/i.test(term)) {
+              compareItems.push({ title: term, text: def });
+            }
+            continue;
+          }
+          if (/\?$/.test(ln) && ln.length >= 12) {
+            explicitQA.push({ q: `[${s.title}] ${ln}`, a: s.lines.filter(x => x !== ln).slice(0, 3).join(' · ') || 'Refer to section notes.', isOriginal: true });
+          }
+          points.push(ln);
+          if (ln.length >= 25) paraBits.push(ln);
+        }
+
+        if (s.title && points.length) {
+          const concise = points.map(p => p.replace(/\*\*/g, '')).slice(0, 3).join(' — ');
+          if (!keyTerms.length && !processedSubs.length) keyTerms.push({ term: s.title, def: concise.slice(0, 220) });
+          pushCard(s.title, concise.slice(0, 240), s.title);
+        }
+
+        if (!steps.length) {
+          const numbered = points.filter(p => /^\d+\.\s+/.test(p));
+          if (numbered.length >= 2) numbered.slice(0, 5).forEach(n => steps.push(n.replace(/^\d+\.\s+/, '').slice(0, 56)));
+          else {
+            const dated = points.filter(p => /\b1[5-9]\d{2}\b|\b20\d{2}\b/.test(p));
+            if (dated.length >= 2) dated.slice(0, 5).forEach(d => steps.push(d.slice(0, 56)));
+          }
+        }
+
+        let comparison = null;
+        if (compareItems.length >= 2) {
+          comparison = {
+            leftTitle: compareItems[0].title,
+            leftPoints: compareItems[0].text.split(/[;；]/).map(x => x.trim()).filter(Boolean),
+            rightTitle: compareItems[1].title,
+            rightPoints: compareItems[1].text.split(/[;；]/).map(x => x.trim()).filter(Boolean)
+          };
+        }
+
+        const summary = paraBits.length
+          ? paraBits.slice(0, 3).map(p => p.replace(/\*\*/g, '').replace(/[.。]+$/, '')).join('. ') + '.'
+          : (points.length ? points.slice(0, 3).map(p => p.replace(/\*\*/g, '')).join(' · ') : processedSubs.map(x => x.title).join(' · '));
+
+        const examTip = comparison
+          ? `High-yield contrast: compare **${comparison.leftTitle}** vs. **${comparison.rightTitle}**.`
+          : (steps.length >= 2 ? `Key sequence: ${steps.slice(0, 4).join(' → ')}.` : `Focus on how **${s.title}** links mechanism and function.`);
+
+        sections.push({
+          id: uid('sec'), title: s.title, summary, points: points.slice(0, 10),
+          subtopics: processedSubs, steps, comparison, examTip, keyTerms,
+          imageQuery: s.title.replace(/\([^)]*\)/g, '').replace(/[^\w\s-]/g, ' ').trim(),
+          image: s.images[0] || null
+        });
+      }
+
+      const qa = [...explicitQA];
+      const practiceNeeded = Math.max(2, 4 - Math.min(explicitQA.length, 2));
+      for (const sec of sections) {
+        if (qa.length >= explicitQA.length + practiceNeeded) break;
+        if (sec.comparison) {
+          qa.push({
+            q: `Compare and contrast ${sec.comparison.leftTitle} and ${sec.comparison.rightTitle}.`,
+            a: `**${sec.comparison.leftTitle}**: ${sec.comparison.leftPoints.join('; ')}. **${sec.comparison.rightTitle}**: ${sec.comparison.rightPoints.join('; ')}.`,
+            isOriginal: false
+          });
+        } else if (sec.steps.length >= 2) {
+          qa.push({ q: `Outline the core sequence or principles of ${sec.title}.`, a: sec.steps.map((st, idx) => `${idx + 1}) ${st}`).join('  '), isOriginal: false });
+        } else if (sec.summary && sec.summary.length > 30) {
+          qa.push({ q: `Explain the core concepts and significance of ${sec.title}.`, a: sec.summary, isOriginal: false });
+        }
+      }
+
+      return {
+        id: uid('u'), title: unitTitle, sourceType, rawSource: rawText,
+        sections, cards, qa, mindMap: buildMindMapFromSections(unitTitle, sections)
+      };
+    }
+
+    function buildUnitFromCSV(title, text) {
+      const rows = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(r => r.trim());
+      const cards = [];
+      rows.forEach((r, idx) => {
+        const delim = r.includes('\t') ? '\t' : ',';
+        const parts = r.split(delim).map(s => s.replace(/^"|"$/g, '').trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          if (idx === 0 && /^(term|front|word|question)$/i.test(parts[0])) return;
+          cards.push({ id: uid('c'), term: parts[0], def: parts[1], section: 'Imported Deck' });
+        }
+      });
+      const sections = [{
+        id: uid('sec'), title: title + ' · Terms',
+        summary: `Imported ${cards.length} flashcard terms from CSV/TSV deck.`,
+        points: cards.slice(0, 12).map(c => `**${c.term}**: ${c.def}`),
+        subtopics: [], steps: [], comparison: null,
+        examTip: 'Use Flashcards and Random Quiz to drill active recall.',
+        keyTerms: cards.slice(0, 12).map(c => ({ term: c.term, def: c.def })),
+        imageQuery: title, image: null
+      }];
+      return { id: uid('u'), title, sourceType: 'CSV/TSV', rawSource: text, sections, cards, qa: [], mindMap: buildMindMapFromSections(title, sections) };
+    }
+
+    // ==================== WIKIMEDIA COMMONS AUTO DIAGRAM FETCHER ====================
+    async function fetchWikimediaImage(query) {
+      if (!query || query.length < 3) return null;
+      const cleanQ = query.replace(/^\d+[\.\)]\s*/, '').replace(/\b(overview|introduction|summary|notes|chapter|topic|part|comparison of)\b/gi, '').trim();
+      if (!cleanQ) return null;
+      const searchQ = `${cleanQ} diagram OR illustration OR micrograph`;
+      const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(searchQ)}&gsrlimit=6&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=480&format=json&origin=*`;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const pages = Object.values(data?.query?.pages || {});
+        for (const p of pages) {
+          const info = p.imageinfo && p.imageinfo[0];
+          if (!info) continue;
+          const mime = info.mime || '';
+          const thumb = info.thumburl || info.url;
+          if (!thumb || !/^image\/(jpeg|png|svg\+xml|webp)$/i.test(mime)) continue;
+          if (/icon|logo|flag|stub|arrow|blank/i.test(p.title || '')) continue;
+          const artist = (info.extmetadata?.Artist?.value || 'Wikimedia Commons').replace(/<[^>]+>/g, '').trim().slice(0, 48) || 'Wikimedia Commons';
+          const license = info.extmetadata?.LicenseShortName?.value || 'CC / Public Domain';
+          return {
+            url: thumb,
+            alt: (p.title || cleanQ).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+            sourceText: `Wikimedia Commons (${artist} · ${license})`,
+            sourceUrl: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title || '')}`
+          };
+        }
+      } catch (e) { console.warn('Wikimedia lookup skipped:', e); }
+      return null;
+    }
+
+    async function enrichUnitImages(forceFeedback = false) {
+      const u = getActiveUnit();
+      if (!u || !u.sections) return;
+      const btn = document.getElementById('btn-fetch-imgs');
+      if (btn) btn.textContent = state.uiLang === 'zh' ? '⏳ 正在匹配配图…' : '⏳ Fetching…';
+      let added = 0;
+      for (const s of u.sections) {
+        if (!s.image) {
+          const img = await fetchWikimediaImage(s.imageQuery || s.title);
+          if (img) { s.image = img; added++; }
+        }
+      }
+      u.mindMap = buildMindMapFromSections(u.title, u.sections);
+      saveState();
+      if (btn) btn.textContent = t('btnFetchImgs');
+      if (state.subTab === 'notes') renderNotes();
+      if (state.subTab === 'mindmap') { renderMM(); setTimeout(fitMM, 40); }
+      if (forceFeedback) {
+        showToast(added ? `Added ${added} diagram(s) from Wikimedia Commons!` : 'All sections already have diagrams (or offline).');
+      }
+    }
+
+    // ==================== AI STRUCTURED JSON SUMMARIZER (ADAPTIVE DEPTH) ====================
+    async function summarizeWithAI(title, rawText) {
+      const cfg = state.aiConfig;
+      const apiKey = (cfg && cfg.apiKey || '').trim().replace(/^["']|["']$/g, '');
+      if (!cfg || !apiKey) return null;
+      const truncated = smartCleanRawText(rawText).trim().slice(0, 28000);
+      if (!truncated) throw new Error('No readable text found in file to summarize.');
+
+      const langRule = cfg.lang === 'bilingual'
+        ? 'Write explanations in clear bilingual Chinese + English (e.g., "中文详解 (English summary)"). Keep core technical terms in English.'
+        : cfg.lang === 'zh'
+          ? 'Write explanations in clear Simplified Chinese while keeping technical terms in English.'
+          : cfg.lang === 'en'
+            ? 'Write everything in clear, concise academic English.'
+            : 'Match the primary language of the source document.';
+
+      const jsonPrompt = `You are an expert university educator building an interactive visual study guide.
+Analyze the uploaded source text and return ONLY valid JSON (no markdown fences) with this schema:
+{
+  "title": "Clean Unit Title",
+  "sections": [
+    {
+      "title": "Chapter / Topic Heading",
+      "summary": "A rich 2-4 sentence explanatory paragraph teaching the core mechanism, logic, and context — NEVER just bare flashcard lines.",
+      "points": ["Detailed conceptual bullet 1 (can use **bold**)", "Bullet 2"],
+      "subtopics": [
+        {
+          "title": "Optional Subtopic (ONLY include when the source chapter naturally subdivides into subtopics; omit or leave [] for simpler chapters!)",
+          "summary": "Explanation of subtopic",
+          "keyTerms": [{ "term": "Term", "def": "Concise definition" }],
+          "subtopics": []
+        }
+      ],
+      "steps": ["Optional ordered process step 1", "Step 2"],
+      "comparison": {
+        "leftTitle": "Optional Concept A (or null)",
+        "leftPoints": ["Feature 1"],
+        "rightTitle": "Concept B",
+        "rightPoints": ["Feature 1"]
+      },
+      "examTip": "High-yield exam focus, common trap, or memory hook.",
+      "imageQuery": "Short 2-4 word English scientific phrase for Wikimedia Commons lookup",
+      "keyTerms": [{ "term": "Core Term", "def": "Crisp, exam-ready explanation" }]
+    }
+  ],
+  "cards": [{ "term": "High-yield Term", "def": "Clear explanation (1-2 sentences)", "section": "Section title" }],
+  "qa": [{ "q": "Question text", "a": "Thorough model answer", "isOriginal": true }]
+}
+
+CRITICAL RULES:
+1. Dynamic Structure & Depth: Do NOT force 3–5 sections or a rigid 4-level mind map! Adapt the number of sections and subtopic nesting depth (1, 2, 3, or 4+ levels) strictly to the actual complexity of the uploaded file.
+2. Depth: Every section MUST explain mechanisms, causes, effects, and examples — NOT just list flashcard terms.
+3. Q&A Priority: FIRST extract and thoroughly answer ALL real questions, review prompts, or worked examples appearing in the source file with "isOriginal": true. AFTERWARDS add 2-4 supplementary practice questions with "isOriginal": false.
+4. Flashcards: Extract 12-26 high-yield cards covering the whole file.
+5. ${langRule}
+6. Strip slide numbers, garbled characters, raw URLs, and textbook copyright footers.
+
+Document Title: ${title}
+
+Source Material:
+${truncated}`;
+
+      let rawOutput = '';
+      if (cfg.provider === 'gemini') {
+        const cleanModel = (cfg.model || 'gemini-2.5-flash').replace(/^models\//i, '').trim();
+        const tryGenerate = async (modelName) => {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: jsonPrompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (resp.ok) {
+            if (modelName !== cleanModel) { state.aiConfig.model = modelName; saveState(); }
+            const data = await resp.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          }
+          if (resp.status !== 404) {
+            let detail = '';
+            try { detail = (await resp.json())?.error?.message || ''; } catch (_) {}
+            if (resp.status === 400 && /response modalities|not supported by the model/i.test(detail)) return null;
+            throw new Error(`Gemini API ${resp.status}${detail ? ': ' + detail : ''}`);
+          }
+          return null;
+        };
+
+        const staticCandidates = [...new Set([cleanModel, 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'])];
+        for (const m of staticCandidates) {
+          const res = await tryGenerate(m);
+          if (res !== null) { rawOutput = res; break; }
+        }
+        if (!rawOutput) {
+          const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+          if (listResp.ok) {
+            const listData = await listResp.json();
+            const available = (listData.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent')
+                && /gemini/i.test(m.name || '')
+                && !/(tts|audio|image|imagen|embedding|live|native-audio|aqa|robotics|computer-use)/i.test(m.name || ''))
+              .map(m => m.name.replace(/^models\//i, ''));
+            for (const m of available) {
+              if (staticCandidates.includes(m)) continue;
+              const res = await tryGenerate(m);
+              if (res !== null) { rawOutput = res; break; }
+            }
+          }
+        }
+        if (!rawOutput) throw new Error('Gemini API: no available text model found for this key.');
+      } else {
+        const ep = (cfg.endpoint || 'https://api.openai.com/v1/chat/completions').trim();
+        const resp = await fetch(ep, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({ model: (cfg.model || 'gpt-4o-mini').trim(), messages: [{ role: 'user', content: jsonPrompt }] })
+        });
+        if (!resp.ok) {
+          let detail = '';
+          try { detail = (await resp.json())?.error?.message || ''; } catch (_) {}
+          throw new Error(`OpenAI API ${resp.status}${detail ? ': ' + detail : ''}`);
+        }
+        rawOutput = (await resp.json())?.choices?.[0]?.message?.content || '';
+      }
+
+      const cleanedJson = rawOutput.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      const firstBrace = cleanedJson.indexOf('{'), lastBrace = cleanedJson.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        const parsed = JSON.parse(cleanedJson.slice(firstBrace, lastBrace + 1));
+        if (parsed && Array.isArray(parsed.sections) && parsed.sections.length) {
+          const normSub = (arr) => Array.isArray(arr) ? arr.map(st => ({
+            title: st.title || 'Subtopic',
+            summary: st.summary || '',
+            points: Array.isArray(st.points) ? st.points : [],
+            steps: Array.isArray(st.steps) ? st.steps : [],
+            keyTerms: Array.isArray(st.keyTerms) ? st.keyTerms : [],
+            subtopics: normSub(st.subtopics)
+          })) : [];
+
+          const sections = parsed.sections.map(s => ({
+            id: uid('sec'),
+            title: s.title || 'Section',
+            summary: s.summary || '',
+            points: Array.isArray(s.points) ? s.points : [],
+            subtopics: normSub(s.subtopics),
+            steps: Array.isArray(s.steps) ? s.steps : [],
+            comparison: (s.comparison && s.comparison.leftTitle && s.comparison.rightTitle) ? s.comparison : null,
+            examTip: s.examTip || '',
+            imageQuery: s.imageQuery || s.title || '',
+            keyTerms: Array.isArray(s.keyTerms) ? s.keyTerms : [],
+            image: null
+          }));
+          const cards = (Array.isArray(parsed.cards) && parsed.cards.length)
+            ? parsed.cards.map(c => ({ id: uid('c'), term: c.term || '', def: c.def || '', section: c.section || '' })).filter(c => c.term && c.def)
+            : sections.flatMap(s => (s.keyTerms || []).map(k => ({ id: uid('c'), term: k.term, def: k.def, section: s.title })));
+          const qa = Array.isArray(parsed.qa) ? parsed.qa.map(q => ({ q: q.q || '', a: q.a || '', isOriginal: !!q.isOriginal })).filter(q => q.q) : [];
+          qa.sort((a, b) => (b.isOriginal ? 1 : 0) - (a.isOriginal ? 1 : 0));
+          const finalTitle = parsed.title || title;
+          return {
+            id: uid('u'), title: finalTitle, sourceType: 'AI Summarized', rawSource: rawText,
+            sections, cards, qa, mindMap: buildMindMapFromSections(finalTitle, sections)
+          };
+        }
+      }
+      return buildStructuredUnitLocally(title, rawOutput, 'AI Markdown');
+    }
+
+    async function enhanceActiveUnitWithAI() {
+      const u = getActiveUnit();
+      if (!u) return;
+      if (!state.aiConfig || !state.aiConfig.apiKey) {
+        openAISettingsModal();
+        showToast(state.uiLang === 'zh' ? '请先填入免费 Gemini 或 OpenAI Key！' : 'Add a free Gemini or OpenAI API key first!');
+        return;
+      }
+      const btn = document.getElementById('btn-ai-enhance');
+      if (btn) btn.textContent = state.uiLang === 'zh' ? '⏳ AI 深度总结中…' : '⏳ AI Summarizing…';
+      try {
+        const src = u.rawSource || u.sections.map(s => `## ${s.title}\n${s.summary}\n${(s.points || []).join('\n')}`).join('\n\n');
+        const upgraded = await summarizeWithAI(u.title, src);
+        if (upgraded) {
+          upgraded.id = u.id;
+          upgraded.sourceType = u.sourceType.includes('AI') ? u.sourceType : (u.sourceType + ' + AI');
+          const idx = state.units.findIndex(x => x.id === u.id);
+          if (idx !== -1) state.units[idx] = upgraded;
+          saveState();
+          openUnit(upgraded.id, state.subTab);
+          showToast(state.uiLang === 'zh' ? '✨ 已完成 AI 深度重总结！' : '✨ Unit upgraded with deep AI summary!');
+          enrichUnitImages(false);
+        }
+      } catch (err) {
+        showToast('AI error: ' + err.message);
+      } finally {
+        if (btn) btn.textContent = t('btnAIEnhance');
+      }
+    }
+
+    // ==================== FILE & PASTE IMPORT ====================
+    async function handleFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      const statusEl = document.getElementById('import-status');
+      const setSt = m => { statusEl.textContent = m; };
+      const wantAI = document.getElementById('chk-use-ai').checked && !!(state.aiConfig && state.aiConfig.apiKey);
+      const wantImg = document.getElementById('chk-auto-img').checked;
+      let last = null;
+
+      for (const file of Array.from(fileList)) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Uploaded Unit';
+        try {
+          setSt(`Parsing ${file.name}…`);
+          let unit = null;
+          if (ext === 'json') {
+            const parsed = JSON.parse(await file.text());
+            const arr = Array.isArray(parsed.units) ? parsed.units : [parsed];
+            arr.forEach(u => { if (u && u.title) { state.units.push(u); last = u; } });
+          } else if (ext === 'csv' || ext === 'tsv') {
+            unit = buildUnitFromCSV(title, await file.text());
+          } else {
+            const text = ext === 'pdf'
+              ? await extractPdfStructured(file, setSt)
+              : (ext === 'html' || ext === 'htm' ? htmlToCleanMarkdown(await file.text()) : await file.text());
+            if (wantAI) {
+              setSt(`🧠 Generating deep illustrated guide for ${file.name}…`);
+              try {
+                unit = await summarizeWithAI(title, text);
+                if (unit) unit.sourceType = ext.toUpperCase() + ' + AI';
+              } catch (aiErr) {
+                setSt(`AI error (${aiErr.message}), using local parser…`);
+                showToast(`AI failed: ${aiErr.message} — using local engine.`);
+                unit = buildStructuredUnitLocally(title, text, ext.toUpperCase());
+              }
+            } else {
+              unit = buildStructuredUnitLocally(title, text, ext.toUpperCase());
+            }
+          }
+          if (unit) { state.units.push(unit); last = unit; }
+        } catch (err) {
+          console.error(err);
+          setSt(`Error importing ${file.name}: ${err.message}`);
+          showToast(`Import failed: ${err.message}`);
+        }
+      }
+
+      if (last) {
+        saveState();
+        renderLibrary();
+        setSt(`✅ Imported "${last.title}" (${last.sections.length} sections · ${last.cards.length} flashcards · ${last.qa.length} Q&As)!`);
+        showToast(`Imported "${last.title}"!`);
+        if (document.getElementById('chk-auto-open').checked) {
+          openUnit(last.id, 'notes');
+          if (wantImg) enrichUnitImages(false);
+        }
+      }
+    }
+    function handleFileInput(ev) { handleFiles(ev.target.files); ev.target.value = ''; }
+
+    async function importPasted() {
+      const title = document.getElementById('paste-title').value.trim() || 'Pasted Study Unit';
+      const body = document.getElementById('paste-body').value.trim();
+      if (!body) { showToast(state.uiLang === 'zh' ? '请先粘贴一些学习内容。' : 'Please paste study notes first.'); return; }
+      const wantAI = document.getElementById('chk-use-ai').checked && !!(state.aiConfig && state.aiConfig.apiKey);
+      const wantImg = document.getElementById('chk-auto-img').checked;
+      let unit = null;
+      if (wantAI) {
+        showToast('🧠 Summarizing with AI…');
+        try { unit = await summarizeWithAI(title, body); unit.sourceType = 'Pasted + AI'; }
+        catch (e) { showToast('AI error, falling back to local parser.'); unit = buildStructuredUnitLocally(title, body, 'Pasted'); }
+      } else {
+        unit = buildStructuredUnitLocally(title, body, 'Pasted');
+      }
+      state.units.push(unit);
+      saveState();
+      renderLibrary();
+      document.getElementById('paste-title').value = '';
+      document.getElementById('paste-body').value = '';
+      if (document.getElementById('chk-auto-open').checked) {
+        openUnit(unit.id, 'notes');
+        if (wantImg) enrichUnitImages(false);
+      }
+    }
+
+    function loadSampleDemo() {
+      // Demonstrates adaptive depth: Section 1 has nested subtopics (3 levels + detail), Section 2 is flat (2 levels + detail), Section 3 is concise!
+      const demoSections = [
+        {
+          id: uid('sec'),
+          title: '1. Cell Theory & Early Microscopy',
+          summary: 'Modern cell biology began when 17th-century microscopists first observed microscopic life and cork compartments, culminating in the unified Cell Theory formulated by Schleiden, Schwann, and Virchow.',
+          points: [
+            '**Robert Hooke (1665)** observed cork under a compound microscope and coined the term "cells".',
+            '**Anton van Leeuwenhoek (1674)** built single-lens microscopes to observe living microbes ("animalcules").',
+            '**Three Tenets**: (1) All organisms consist of 1+ cells; (2) Cell is the basic unit of life; (3) Cells arise only from pre-existing cells.'
+          ],
+          subtopics: [
+            {
+              title: '1.1 Early Microscopists',
+              summary: 'Pioneers who first visualized microscopic biological compartments and single-celled life.',
+              keyTerms: [
+                { term: 'Robert Hooke (1665)', def: 'Observed cork compartments in Micrographia and coined the word "cells".' },
+                { term: 'Leeuwenhoek (1674)', def: 'Discovered living microbes ("animalcules") with handcrafted single-lens microscopes.' }
+              ],
+              subtopics: []
+            },
+            {
+              title: '1.2 Unified Cell Theory',
+              summary: 'Schleiden (plants, 1838), Schwann (animals, 1839), and Virchow rejected spontaneous generation.',
+              keyTerms: [
+                { term: 'Cell Theory', def: 'All organisms have 1+ cells; cell is the basic unit of life; cells arise from pre-existing cells.' }
+              ],
+              subtopics: []
+            }
+          ],
+          steps: ['Hooke coins "cells" (1665)', 'Leeuwenhoek sees microbes (1674)', 'Schleiden & Schwann (1838–39)', 'Unified Cell Theory'],
+          comparison: null,
+          examTip: 'Remember why spontaneous generation was rejected: every new cell divides from a pre-existing cell.',
+          imageQuery: 'Robert Hooke cork cells Micrographia',
+          keyTerms: [
+            { term: 'Cell Theory', def: 'All living things are made of cells, cells are the basic unit of life, and all cells come from pre-existing cells.' },
+            { term: 'Animalcules', def: 'Term coined by Anton van Leeuwenhoek in 1674 for living microscopic organisms.' }
+          ],
+          image: {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/HookeFlea01.jpg?width=420',
+            alt: 'Micrographia illustration by Robert Hooke (1665)',
+            sourceText: 'Wikimedia Commons (Public Domain)',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:HookeFlea01.jpg'
+          }
+        },
+        {
+          id: uid('sec'),
+          title: '2. Prokaryotic vs. Eukaryotic Cells & Endosymbiosis',
+          summary: 'Cells divide into two domains of architecture based on internal compartmentalization. Eukaryotes evolved later and acquired mitochondria and chloroplasts via endosymbiosis.',
+          points: [
+            '**Surface-Area-to-Volume Ratio**: Internal membranes let eukaryotic cells grow much larger while keeping transport efficient.',
+            '**Endosymbiont Theory**: Mitochondria and chloroplasts originated as engulfed aerobic/photosynthetic prokaryotes.'
+          ],
+          subtopics: [],
+          steps: ['Ancestral Prokaryote', 'Membrane Infolding', 'Engulfing Aerobic Bacterium', 'Eukaryote with Mitochondria'],
+          comparison: {
+            leftTitle: 'Prokaryotic (Pro = before)',
+            leftPoints: ['Smaller cell size (1–10 μm)', 'No membrane-bound organelles', 'DNA in nucleoid region'],
+            rightTitle: 'Eukaryotic (Eu = true)',
+            rightPoints: ['Larger size (10–100 μm)', 'Nucleus, ER, Golgi & mitochondria', 'High compartmentalization']
+          },
+          examTip: 'Classic exam question: list evidence for Endosymbiont Theory (double membrane, circular DNA, 70S ribosomes).',
+          imageQuery: 'Eukaryotic cell structure diagram',
+          keyTerms: [
+            { term: 'Prokaryotic Cell', def: 'Smaller cell lacking a membrane-bound nucleus or internal membrane organelles.' },
+            { term: 'Eukaryotic Cell', def: 'Larger compartmentalized cell containing a true nucleus and membrane-bound organelles.' },
+            { term: 'Endosymbiont Theory', def: 'Evolutionary origin of mitochondria and chloroplasts from engulfed prokaryotic symbionts.' }
+          ],
+          image: {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Biological_cell.svg?width=420',
+            alt: 'Eukaryotic animal cell organelles diagram',
+            sourceText: 'Wikimedia Commons (Public Domain)',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Biological_cell.svg'
+          }
+        },
+        {
+          id: uid('sec'),
+          title: '3. The Endomembrane System',
+          summary: 'Coordinates protein synthesis, modification, vesicle trafficking, and metabolic reactions across nuclear envelope, ER, Golgi, lysosomes, vacuoles, and plasma membrane.',
+          points: [
+            '**Key Benefit**: Separates incompatible reactions (transcription in nucleus vs. translation in cytoplasm) and streamlines protein export.'
+          ],
+          subtopics: [],
+          steps: ['Nuclear Envelope', 'Rough ER', 'Transport Vesicle', 'Golgi Apparatus', 'Plasma Membrane / Lysosome'],
+          comparison: null,
+          examTip: 'Mitochondria and chloroplasts are NOT part of the endomembrane system!',
+          imageQuery: 'Endomembrane system diagram',
+          keyTerms: [
+            { term: 'Endomembrane System', def: 'Interconnected membranes (nuclear envelope, ER, Golgi, lysosomes, vacuoles, plasma membrane) regulating protein traffic.' }
+          ],
+          image: {
+            url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Endomembrane_system_diagram_en.svg?width=420',
+            alt: 'Endomembrane system vesicle trafficking pathway',
+            sourceText: 'Wikimedia Commons (Mariana Ruiz, Public Domain)',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Endomembrane_system_diagram_en.svg'
+          }
+        }
+      ];
+
+      const demoUnit = {
+        id: uid('u'),
+        title: 'Cell Biology Foundations (Adaptive-Depth Demo)',
+        sourceType: 'Demo',
+        rawSource: '',
+        sections: demoSections,
+        cards: demoSections.flatMap(s => s.keyTerms.map(k => ({ id: uid('c'), term: k.term, def: k.def, section: s.title }))),
+        qa: [
+          { q: 'What are the three core tenets of Cell Theory?', a: '1) All organisms are composed of one or more cells; 2) The cell is the most basic unit of life; 3) All cells arise only from pre-existing cells.', isOriginal: true },
+          { q: 'How do prokaryotic and eukaryotic cells differ structurally?', a: 'Prokaryotic cells are smaller and lack a membrane-bound nucleus and organelles. Eukaryotic cells are larger and compartmentalized with a nucleus, ER, Golgi, and mitochondria.', isOriginal: true },
+          { q: 'Why does the endomembrane system allow eukaryotic cells to grow larger than prokaryotes?', a: 'Internal membranes subdivide the cell into specialized compartments, overcoming surface-area-to-volume diffusion limits and isolating incompatible reactions.', isOriginal: false }
+        ],
+        mindMap: buildMindMapFromSections('Cell Biology Foundations (Demo)', demoSections)
+      };
+
+      state.units.push(demoUnit);
+      saveState();
+      renderLibrary();
+      openUnit(demoUnit.id, 'mindmap');
+    }
+
+    // ==================== NAVIGATION & LIBRARY ====================
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.getElementById('unit-nav-tabs').style.display = id === 'unit' ? 'flex' : 'none';
+    }
+    function goHome() { state.activeUnitId = null; showView('home'); renderLibrary(); }
+    function getActiveUnit() { return state.units.find(u => u.id === state.activeUnitId) || null; }
+
+    function updateUnitHeaderMeta() {
+      const u = getActiveUnit();
+      if (!u) return;
+      document.getElementById('active-unit-title').textContent = u.title;
+      document.getElementById('unit-source-badge').textContent = u.sourceType || 'NOTES';
+      document.getElementById('unit-meta-line').textContent = state.uiLang === 'zh'
+        ? `${(u.sections || []).length} 个章节 · ${(u.cards || []).length} 张词卡 · ${(u.qa || []).length} 道问答`
+        : `${(u.sections || []).length} Sections · ${(u.cards || []).length} Flashcards · ${(u.qa || []).length} Q&As`;
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById('library-grid');
+      const empty = document.getElementById('library-empty');
+      if (!state.units.length) { empty.style.display = 'block'; grid.innerHTML = ''; return; }
+      empty.style.display = 'none';
+      grid.innerHTML = state.units.map(u => {
+        const cards = u.cards || [];
+        const mCount = cards.filter(c => state.mastered[c.id]).length;
+        return `
+          <div class="unit-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span class="badge-pill badge-teal">${esc(u.sourceType || 'Notes')}</span>
+                <span style="font-size:11.5px; font-weight:700; color:var(--emerald-700);">${mCount}/${cards.length}</span>
+              </div>
+              <div style="font-size:16px; font-weight:800; margin-top:8px;">${esc(u.title)}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                ${(u.sections || []).length} sec · ${cards.length} cards · ${(u.qa || []).length} Q&amp;As
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-primary" style="flex:1;" onclick="openUnit('${u.id}','notes')">${t('openBtn')}</button>
+              <button class="btn-outline" onclick="openUnit('${u.id}','mindmap')">${t('mapBtn')}</button>
+              <button class="btn-danger" onclick="deleteUnit('${u.id}')">🗑</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function deleteUnit(id) { state.units = state.units.filter(u => u.id !== id); saveState(); renderLibrary(); }
+
+    function openUnit(id, tab = 'notes') {
+      state.activeUnitId = id;
+      const u = getActiveUnit();
+      if (!u) return;
+      updateUnitHeaderMeta();
+      state.fcIdx = 0;
+      quizState.active = false;
+      showView('unit');
+      setSubTab(tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function setSubTab(tab) {
+      state.subTab = tab;
+      ['mindmap', 'notes', 'vocab', 'qa'].forEach(tKey => {
+        document.getElementById('stab-' + tKey).classList.toggle('active', tKey === tab);
+        document.getElementById('panel-' + tKey).style.display = tKey === tab ? 'block' : 'none';
+      });
+      if (tab === 'mindmap') { renderMM(); setTimeout(fitMM, 50); }
+      if (tab === 'notes') renderNotes();
+      if (tab === 'vocab') renderVocab();
+      if (tab === 'qa') renderQA();
+    }
+
+    // ==================== TAB 1: ADAPTIVE-DEPTH INLINE MIND MAP ENGINE ====================
+    const H_GAP = 48;
+    const V_GAP = 16;
+
+    function getNodeWidth(depth, isDetail) {
+      if (isDetail) return 390;
+      if (depth === 0) return 212;
+      if (depth === 1) return 230;
+      if (depth === 2) return 242;
+      return 248;
+    }
+
+    function getMMChildren(node) {
+      const hasKids = Array.isArray(node.children) && node.children.length > 0;
+      if (!hasKids) {
+        if (node.detailExpanded && node.detail) {
+          if (!node._dc) node._dc = { id: node.id + '__detail', topic: node.topic, isDetailCard: true, parentNode: node };
+          return [node._dc];
+        }
+        return [];
+      }
+      return node.expanded ? node.children : [];
+    }
+
+    function collectMM(node, depth = 0, list = [], edges = []) {
+      node._depth = depth;
+      node._w = getNodeWidth(depth, !!node.isDetailCard);
+      list.push(node);
+      getMMChildren(node).forEach(c => {
+        edges.push({ f: node, t: c });
+        collectMM(c, depth + 1, list, edges);
+      });
+      return { list, edges };
+    }
+
+    function layoutMMTree(node, xPos, yCursor) {
+      node._x = xPos;
+      if (!node._h) node._h = 54;
+      const kids = getMMChildren(node);
+      if (!kids.length) {
+        node._y = yCursor.v;
+        yCursor.v += node._h + V_GAP;
+        return node._y + node._h / 2;
+      }
+      const nextX = xPos + node._w + H_GAP;
+      const centers = kids.map(c => layoutMMTree(c, nextX, yCursor));
+      const mid = (centers[0] + centers[centers.length - 1]) / 2;
+      node._y = mid - node._h / 2;
+      return mid;
+    }
+
+    function findMM(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      if (node.children) { for (const c of node.children) { const r = findMM(c, id); if (r) return r; } }
+      return null;
+    }
+
+    function buildDetailCardHtml(n) {
+      const p = n.parentNode;
+      const d = p.detail || {};
+      const stepsHtml = (d.steps && d.steps.length)
+        ? `<div class="mm-l4-box flow"><div class="mm-l4-box-title">${t('flowHdr')}</div>
+           <div class="flow-steps">${d.steps.map((s, i) => `<span class="flow-step-pill"><span class="flow-step-num">${i + 1}</span>${esc(s)}</span>${i < d.steps.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`).join('')}</div></div>`
+        : '';
+      const imgHtml = d.image && d.image.url
+        ? `<div class="mm-l4-box" style="padding:8px;">
+            <img class="mm-l4-img" src="${esc(d.image.url)}" alt="${esc(d.image.alt || p.label)}" loading="lazy" onerror="this.style.display='none'" />
+            <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">${esc(d.image.alt || '')}</div>
+            ${d.image.sourceUrl ? `<a class="figure-source" href="${esc(d.image.sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(d.image.sourceText || 'Source')} ↗</a>` : ''}
+          </div>`
+        : '';
+      return `
+        <div class="mm-node mm-node-detail ${p.topic === 'b' ? 'alt' : ''}" data-nid="${n.id}" style="width:${n._w}px;">
+          <div class="mm-l4-header">
+            <span class="badge-pill ${p.topic === 'b' ? 'badge-indigo' : 'badge-teal'}">${t('inlineDetail')}</span>
+            <button class="mm-l4-close" onclick="toggleLeafDetail(event,'${p.id}')">${t('closeBtn')}</button>
+          </div>
+          ${stepsHtml}
+          <div class="mm-l4-box"><div class="mm-l4-box-title">${t('coreExpl')}</div><p>${fmtText(d.desc || '')}</p></div>
+          ${d.examTip ? `<div class="mm-l4-box exam"><div class="mm-l4-box-title" style="color:var(--amber-800);">${t('examTipHdr')}</div><p>${fmtText(d.examTip)}</p></div>` : ''}
+          ${imgHtml}
+        </div>`;
+    }
+
+    function renderMM() {
+      const u = getActiveUnit();
+      if (!u || !u.mindMap) return;
+      const { list, edges } = collectMM(u.mindMap, 0);
+      const layer = document.getElementById('mm-nodes');
+
+      // Pass 1: Render DOM to measure exact rendered heights
+      layer.innerHTML = list.map(n => {
+        if (n.isDetailCard) return buildDetailCardHtml(n);
+        let cls = 'mm-node ';
+        if (n._depth === 0) cls += 'mm-node-l0';
+        else if (n._depth === 1) cls += (n.topic === 'b' ? 'mm-node-l1-b' : 'mm-node-l1-a');
+        else if (n._depth === 2) cls += (n.topic === 'b' ? 'mm-node-l2-b' : 'mm-node-l2-a');
+        else cls += 'mm-node-l3';
+
+        const hasKids = Array.isArray(n.children) && n.children.length > 0;
+        let badge = '';
+        if (hasKids) {
+          badge = `<button class="mm-toggle-badge" onclick="toggleMMNode(event,'${n.id}')">${n.expanded ? '−' : '+' + n.children.length}</button>`;
+        } else if (n.detail) {
+          badge = `<button class="mm-leaf-hint ${n.detailExpanded ? 'open' : ''}" onclick="toggleLeafDetail(event,'${n.id}')">${n.detailExpanded ? t('hideBtn') : (n.detail.image ? '🖼️ ' : '💡 ') + t('infoBtn')}</button>`;
+        }
+        return `<div class="${cls}" data-nid="${n.id}" style="width:${n._w}px;" onclick="clickMMNode('${n.id}')">
+          <div style="overflow:hidden;"><div class="mm-title">${esc(n.label)}</div>${n.sub ? `<div class="mm-sub">${esc(n.sub)}</div>` : ''}</div>
+          ${badge}
+        </div>`;
+      }).join('');
+
+      const elMap = new Map();
+      layer.querySelectorAll('[data-nid]').forEach(el => elMap.set(el.dataset.nid, el));
+      list.forEach(n => { const el = elMap.get(n.id); n._h = el ? Math.max(el.offsetHeight, 50) : 54; });
+
+      // Pass 2: Dynamic arbitrary-depth X & Y positioning (zero overlap!)
+      layoutMMTree(u.mindMap, 26, { v: 36 });
+      let maxX = 0, maxY = 0;
+      list.forEach(n => {
+        const el = elMap.get(n.id);
+        if (el) { el.style.left = n._x + 'px'; el.style.top = n._y + 'px'; }
+        maxX = Math.max(maxX, n._x + n._w);
+        maxY = Math.max(maxY, n._y + n._h);
+      });
+      mmState.bounds = { w: maxX + 70, h: maxY + 70 };
+
+      const svg = document.getElementById('mm-svg');
+      svg.setAttribute('width', mmState.bounds.w);
+      svg.setAttribute('height', mmState.bounds.h);
+      svg.innerHTML = edges.map(e => {
+        const x1 = e.f._x + e.f._w, y1 = e.f._y + e.f._h / 2;
+        const x2 = e.t._x, y2 = e.t._y + e.t._h / 2, cx = (x1 + x2) / 2;
+        const col = e.t.topic === 'b' ? '#6366f1' : '#0d9488';
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${e.t._depth === 1 ? 2.4 : 1.8}" ${e.t.isDetailCard ? 'stroke-dasharray="5 3"' : ''} opacity="0.72" />`;
+      }).join('');
+      applyMM();
+    }
+
+    function toggleMMNode(ev, id) { ev.stopPropagation(); const n = findMM(getActiveUnit().mindMap, id); if (n) { n.expanded = !n.expanded; renderMM(); } }
+    function toggleLeafDetail(ev, id) { ev.stopPropagation(); const n = findMM(getActiveUnit().mindMap, id); if (n && n.detail) { n.detailExpanded = !n.detailExpanded; renderMM(); } }
+    function clickMMNode(id) {
+      const n = findMM(getActiveUnit().mindMap, id);
+      if (!n) return;
+      if (Array.isArray(n.children) && n.children.length) n.expanded = !n.expanded;
+      else if (n.detail) n.detailExpanded = !n.detailExpanded;
+      renderMM();
+    }
+
+    function walkMM(node, fn, depth = 0) {
+      fn(node, depth);
+      if (Array.isArray(node.children)) node.children.forEach(c => walkMM(c, fn, depth + 1));
+    }
+    function expandAllMM() {
+      const r = getActiveUnit()?.mindMap; if (!r) return;
+      walkMM(r, (n) => { if (n.children && n.children.length) n.expanded = true; n.detailExpanded = false; });
+      renderMM(); setTimeout(fitMM, 30);
+    }
+    function expandAllDetailsMM() {
+      const r = getActiveUnit()?.mindMap; if (!r) return;
+      walkMM(r, (n) => { if (n.children && n.children.length) n.expanded = true; if (n.detail) n.detailExpanded = true; });
+      renderMM(); setTimeout(fitMM, 30);
+    }
+    function collapseMM() {
+      const r = getActiveUnit()?.mindMap; if (!r) return;
+      walkMM(r, (n, d) => { if (n.children && n.children.length) n.expanded = (d === 0); n.detailExpanded = false; });
+      renderMM(); setTimeout(fitMM, 30);
+    }
+    function applyMM() {
+      document.getElementById('mm-stage').style.transform = `translate(${mmState.tx}px, ${mmState.ty}px) scale(${mmState.scale})`;
+      document.getElementById('mm-zoom-label').textContent = Math.round(mmState.scale * 100) + '%';
+    }
+    function zoomMM(d, px = null, py = null) {
+      const vp = document.getElementById('mm-viewport'), r = vp.getBoundingClientRect();
+      const x = px !== null ? px : r.width / 2, y = py !== null ? py : r.height / 2;
+      const os = mmState.scale, ns = Math.min(2, Math.max(0.32, +(os + d).toFixed(2))), ratio = ns / os;
+      mmState.tx = x - (x - mmState.tx) * ratio;
+      mmState.ty = y - (y - mmState.ty) * ratio;
+      mmState.scale = ns;
+      applyMM();
+    }
+    function fitMM() {
+      const vp = document.getElementById('mm-viewport');
+      const vw = vp.clientWidth || 960, vh = vp.clientHeight || 620;
+      mmState.scale = Math.min(1.02, Math.max(0.36, Math.min((vw - 60) / mmState.bounds.w, (vh - 100) / mmState.bounds.h)));
+      mmState.tx = Math.max(20, (vw - mmState.bounds.w * mmState.scale) / 2);
+      mmState.ty = Math.max(64, (vh - mmState.bounds.h * mmState.scale) / 2 + 10);
+      applyMM();
+    }
+
+    // ==================== TAB 2: ILLUSTRATED NOTES ====================
+    function buildFlowSvg(steps) {
+      if (!steps || steps.length < 2) return '';
+      const count = Math.min(steps.length, 5);
+      const boxW = 148, gap = 28, padX = 14;
+      const totalW = padX * 2 + count * boxW + (count - 1) * gap;
+      const colors = ['#f0fdfa', '#eef2ff', '#ecfdf5', '#fffbeb', '#f0f9ff'];
+      const strokes = ['#0f766e', '#4f46e5', '#059669', '#d97706', '#0284c7'];
+
+      const nodes = steps.slice(0, count).map((st, i) => {
+        const x = padX + i * (boxW + gap);
+        const label = st.length > 34 ? st.slice(0, 32) + '…' : st;
+        const mid = Math.ceil(label.length / 2);
+        const splitIdx = label.indexOf(' ', Math.floor(mid * 0.7));
+        const l1 = (label.length > 16 && splitIdx > 0 && splitIdx < label.length - 2) ? label.slice(0, splitIdx) : label.slice(0, 17);
+        const l2 = (label.length > 16 && splitIdx > 0 && splitIdx < label.length - 2) ? label.slice(splitIdx + 1) : label.slice(17);
+        return `
+          <rect x="${x}" y="14" width="${boxW}" height="68" rx="11" fill="${colors[i % 5]}" stroke="${strokes[i % 5]}" stroke-width="2" />
+          <circle cx="${x + 16}" cy="28" r="9" fill="${strokes[i % 5]}" />
+          <text x="${x + 16}" y="31.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${i + 1}</text>
+          <text x="${x + boxW / 2 + 4}" y="${l2 ? 48 : 54}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${esc(l1)}</text>
+          ${l2 ? `<text x="${x + boxW / 2 + 4}" y="64" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${esc(l2)}</text>` : ''}
+          ${i < count - 1 ? `<line x1="${x + boxW}" y1="48" x2="${x + boxW + gap - 5}" y2="48" stroke="#0f766e" stroke-width="2.2" marker-end="url(#sf-arr)" />` : ''}
+        `;
+      }).join('');
+
+      return `
+        <div style="overflow-x:auto;">
+          <svg viewBox="0 0 ${totalW} 96" style="min-width:${Math.min(totalW, 520)}px;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="sf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+              </marker>
+            </defs>
+            ${nodes}
+          </svg>
+        </div>`;
+    }
+
+    function renderNotes() {
+      const u = getActiveUnit();
+      const out = document.getElementById('notes-output');
+      if (!u || !u.sections || !u.sections.length) {
+        out.innerHTML = '<div class="card">No structured sections found.</div>';
+        return;
+      }
+
+      out.innerHTML = u.sections.map((s, idx) => {
+        const hdrCls = 'hdr-' + (idx % 6);
+        const hasVisual = !!(s.image || (s.steps && s.steps.length >= 2));
+        const fallback = `https://placehold.co/420x200/f0fdfa/0f766e?text=${encodeURIComponent((s.title || 'Diagram').slice(0, 26))}`;
+
+        const visualCol = hasVisual ? `
+          <div class="col-6 visual-box">
+            ${s.image ? `
+              <div class="figure-frame">
+                <img src="${esc(s.image.url)}" alt="${esc(s.image.alt || s.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" />
+                <div class="figure-caption">${esc(s.image.alt || s.title)}</div>
+                ${s.image.sourceUrl ? `<a class="figure-source" href="${esc(s.image.sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(s.image.sourceText || 'Source')} ↗</a>` : ''}
+              </div>
+            ` : ''}
+            ${s.steps && s.steps.length >= 2 ? `
+              <div>
+                <div style="font-size:11.5px; font-weight:800; color:var(--teal-800); margin-bottom:6px; text-transform:uppercase;">${t('flowHdr')}</div>
+                ${buildFlowSvg(s.steps)}
+              </div>
+            ` : ''}
+          </div>` : '';
+
+        const subtopicsHtml = (s.subtopics && s.subtopics.length) ? `
+          <div class="info-box info-indigo">
+            <h4>${t('subtopicsHdr')}</h4>
+            ${s.subtopics.map(st => `
+              <div class="subtopic-block">
+                <h5>${esc(st.title)}</h5>
+                ${st.summary ? `<p style="font-size:13px;">${fmtText(st.summary)}</p>` : ''}
+                ${(st.points && st.points.length) ? `<ul style="margin-top:4px;">${st.points.map(p => `<li style="font-size:12.8px;">${fmtText(p)}</li>`).join('')}</ul>` : ''}
+              </div>`).join('')}
+          </div>` : '';
+
+        const compHtml = s.comparison ? `
+          <div class="info-box info-indigo">
+            <h4>${t('compareHdr')}</h4>
+            <div class="compare-grid">
+              <div class="compare-col">
+                <h5>${esc(s.comparison.leftTitle)}</h5>
+                <ul>${(s.comparison.leftPoints || []).map(p => `<li>${fmtText(p)}</li>`).join('')}</ul>
+              </div>
+              <div class="compare-col">
+                <h5>${esc(s.comparison.rightTitle)}</h5>
+                <ul>${(s.comparison.rightPoints || []).map(p => `<li>${fmtText(p)}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>` : '';
+
+        return `
+          <article class="note-card">
+            <div class="note-card-header ${hdrCls}">
+              <div>
+                <span style="font-size:11px; font-weight:800; opacity:0.88; letter-spacing:0.05em;">${t('chapterTag')} ${idx + 1}</span>
+                <h3 style="font-size:17.5px; font-weight:800; margin-top:2px;">${esc(s.title)}</h3>
+              </div>
+            </div>
+            <div class="note-card-body">
+              ${visualCol}
+              <div class="${hasVisual ? 'col-6' : 'col-12'}">
+                ${s.summary ? `<div class="info-box info-teal"><h4>${t('coreExpl')}</h4><p>${fmtText(s.summary)}</p></div>` : ''}
+                ${subtopicsHtml}
+                ${(s.points && s.points.length) ? `<div class="info-box info-emerald"><h4>${t('detailsHdr')}</h4><ul>${s.points.map(p => `<li>${fmtText(p)}</li>`).join('')}</ul></div>` : ''}
+                ${compHtml}
+                ${s.examTip ? `<div class="info-box info-amber"><h4>${t('examTipHdr')}</h4><p>${fmtText(s.examTip)}</p></div>` : ''}
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // ==================== TAB 3: FLASHCARDS, GLOSSARY & RANDOM QUIZ ====================
+    function setVocabView(v) {
+      state.vocabView = v;
+      ['cards', 'quiz', 'table'].forEach(k => document.getElementById('vmode-' + k).classList.toggle('active', k === v));
+      document.getElementById('vocab-controls-box').style.display = v === 'quiz' ? 'none' : 'flex';
+      document.getElementById('fc-banner').style.display = v === 'cards' ? 'flex' : 'none';
+      renderVocab();
+    }
+    function setFcDir(d) {
+      state.fcDir = d;
+      ['term', 'def'].forEach(k => document.getElementById('fc-dir-' + k).classList.toggle('active', k === d));
+      renderVocab();
+    }
+    function setFcLayout(l) {
+      state.fcLayout = l;
+      ['focus', 'grid'].forEach(k => document.getElementById('fc-layout-' + k).classList.toggle('active', k === l));
+      renderVocab();
+    }
+    function getOrderedCards() {
+      const u = getActiveUnit();
+      if (!u || !u.cards) return [];
+      const order = state.deckOrder[u.id];
+      const base = order ? order.map(id => u.cards.find(c => c.id === id)).filter(Boolean) : u.cards;
+      const q = (document.getElementById('card-search')?.value || '').trim().toLowerCase();
+      return base.filter(c => !q || c.term.toLowerCase().includes(q) || c.def.toLowerCase().includes(q));
+    }
+    function shuffleActiveDeck() {
+      const u = getActiveUnit(); if (!u || !u.cards) return;
+      state.deckOrder[u.id] = shuffle(u.cards.map(c => c.id));
+      state.fcIdx = 0;
+      renderVocab();
+      showToast(state.uiLang === 'zh' ? '已随机打乱顺序！' : 'Deck shuffled!');
+    }
+    function stepFc(d) {
+      const list = getOrderedCards(); if (!list.length) return;
+      state.fcIdx = (state.fcIdx + d + list.length) % list.length;
+      renderVocab();
+    }
+    function toggleMaster(id) {
+      state.mastered[id] = !state.mastered[id];
+      saveState();
+      renderVocab();
+    }
+
+    function buildCardHtml(c, isFocus, idx) {
+      const isTermFront = state.fcDir === 'term';
+      const frontText = isTermFront ? c.term : c.def;
+      const backText = isTermFront ? c.def : c.term;
+      const isM = !!state.mastered[c.id];
+      return `
+        <div class="fc-scene ${isFocus ? 'focus' : ''}">
+          <div class="fc-inner" onclick="this.classList.toggle('is-flipped')">
+            <div class="fc-face fc-front">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="badge-pill badge-teal">${esc((c.section || 'Term').slice(0, 24))}</span>
+                <span style="font-size:12px; font-weight:700; color:${isM ? 'var(--emerald-600)' : 'var(--text-muted)'};">${isM ? t('mastered') : t('flipHint')}</span>
+              </div>
+              <div style="text-align:center; padding:8px; font-size:${isTermFront ? (isFocus ? '24px' : '18px') : '14.5px'}; font-weight:${isTermFront ? '900' : '600'}; line-height:1.35;">${esc(frontText)}</div>
+              <div style="text-align:center; font-size:11.5px; color:var(--text-muted); font-weight:600;">${t('flipHint')}</div>
+            </div>
+            <div class="fc-face fc-back ${idx % 2 === 1 ? 'alt' : ''}">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; opacity:0.85;"><span>ANSWER</span><span>${t('flipBack')}</span></div>
+              <div style="font-size:${isTermFront ? (isFocus ? '15px' : '13.2px') : '22px'}; font-weight:${isTermFront ? '500' : '900'}; line-height:1.5;">${esc(backText)}</div>
+              <div style="font-size:11.5px; opacity:0.8;">${esc(c.term)}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderVocab() {
+      const out = document.getElementById('vocab-output');
+      if (state.vocabView === 'quiz') { renderQuizUI(false); return; }
+      const list = getOrderedCards();
+      if (!list.length) { out.innerHTML = '<div class="card">No flashcards matched.</div>'; return; }
+
+      if (state.vocabView === 'table') {
+        out.innerHTML = `
+          <div class="table-wrap"><table>
+            <thead><tr><th>${state.uiLang === 'zh' ? '章节' : 'Section'}</th><th>${state.uiLang === 'zh' ? '术语' : 'Term'}</th><th>${state.uiLang === 'zh' ? '核心解析' : 'Definition'}</th><th>${state.uiLang === 'zh' ? '掌握状态' : 'Status'}</th></tr></thead>
+            <tbody>${list.map(c => `
+              <tr>
+                <td><span class="badge-pill badge-teal">${esc((c.section || 'General').slice(0, 26))}</span></td>
+                <td style="font-weight:800;">${esc(c.term)}</td>
+                <td>${esc(c.def)}</td>
+                <td><button class="btn ${state.mastered[c.id] ? 'btn-mastered' : ''}" onclick="toggleMaster('${c.id}')">${state.mastered[c.id] ? t('mastered') : t('markMastered')}</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>`;
+        return;
+      }
+
+      if (state.fcLayout === 'focus') {
+        if (state.fcIdx >= list.length) state.fcIdx = 0;
+        const curr = list[state.fcIdx];
+        const mCount = list.filter(c => state.mastered[c.id]).length;
+        const isM = !!state.mastered[curr.id];
+        out.innerHTML = `
+          <div style="text-align:center; font-size:13px; color:var(--text-muted); font-weight:700; margin-bottom:12px;">
+            <strong style="color:var(--teal-800);">${state.fcIdx + 1}</strong> / ${list.length} · <strong style="color:var(--emerald-600);">${mCount}</strong> / ${list.length}
+          </div>
+          ${buildCardHtml(curr, true, state.fcIdx)}
+          <div class="focus-deck-controls">
+            <button class="btn-outline" onclick="stepFc(-1)">${t('prevBtn')}</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-outline ${isM ? 'btn-mastered' : ''}" onclick="toggleMaster('${curr.id}')">${isM ? t('mastered') : t('markMastered')}</button>
+              <button class="btn-outline" onclick="shuffleActiveDeck()">${t('btnShuffle')}</button>
+            </div>
+            <button class="btn-outline" onclick="stepFc(1)">${t('nextBtn')}</button>
+          </div>`;
+      } else {
+        out.innerHTML = `<div class="fc-grid">${list.map((c, i) => buildCardHtml(c, false, i)).join('')}</div>`;
+      }
+    }
+
+    // ==================== RANDOMIZED QUIZ & MEGA QUIZ ====================
+    function openMegaQuiz() {
+      quizState.active = false;
+      quizState.finished = false;
+      quizState.isMega = true;
+      showView('mega');
+      renderQuizUI(true);
+    }
+    function setQuizCfg(k, v) { quizState[k] = v; renderQuizUI(quizState.isMega); }
+    function startQuiz(isMega, customPool = null) {
+      const bank = isMega ? state.units.flatMap(u => u.cards || []) : (getActiveUnit()?.cards || []);
+      const pool = shuffle(customPool || bank);
+      if (pool.length < 2) { showToast(state.uiLang === 'zh' ? '至少需要 2 张词汇卡才能开始测试。' : 'Need at least 2 flashcards to start a quiz.'); return; }
+      const limit = customPool ? pool.length : Math.min(quizState.count, pool.length);
+      const chosen = pool.slice(0, limit);
+      Object.assign(quizState, {
+        isMega, active: true, finished: false, idx: 0, score: 0,
+        answered: false, picked: null, recallRevealed: false, missed: [],
+        questions: chosen.map(item => ({
+          item,
+          opts: shuffle([item, ...shuffle(bank.filter(x => x.id !== item.id)).slice(0, 3)])
+        }))
+      });
+      renderQuizUI(isMega);
+    }
+    function pickQuizOpt(optId) {
+      if (quizState.answered) return;
+      const q = quizState.questions[quizState.idx];
+      quizState.answered = true;
+      quizState.picked = optId;
+      if (optId === q.item.id) quizState.score++;
+      else quizState.missed.push(q.item);
+      renderQuizUI(quizState.isMega);
+    }
+    function revealRecall() { quizState.recallRevealed = true; renderQuizUI(quizState.isMega); }
+    function markRecall(ok) {
+      const q = quizState.questions[quizState.idx];
+      if (ok) quizState.score++;
+      else quizState.missed.push(q.item);
+      nextQuizQ();
+    }
+    function nextQuizQ() {
+      if (quizState.idx + 1 >= quizState.questions.length) quizState.finished = true;
+      else Object.assign(quizState, { idx: quizState.idx + 1, answered: false, picked: null, recallRevealed: false });
+      renderQuizUI(quizState.isMega);
+    }
+
+    function renderQuizUI(isMega) {
+      quizState.isMega = isMega;
+      const out = document.getElementById(isMega ? 'mega-quiz-output' : 'vocab-output');
+      const bankLen = (isMega ? state.units.flatMap(u => u.cards || []) : (getActiveUnit()?.cards || [])).length;
+
+      const setupHtml = `
+        <div class="quiz-setup-box">
+          <div class="quiz-row">
+            <span class="quiz-lbl">${t('quizMode')}</span>
+            <div class="segmented" style="background:var(--surface);">
+              <button class="${quizState.type === 'mc' ? 'active' : ''}" onclick="setQuizCfg('type','mc')">${t('quizMC')}</button>
+              <button class="${quizState.type === 'recall' ? 'active' : ''}" onclick="setQuizCfg('type','recall')">${t('quizRecall')}</button>
+            </div>
+            <span class="quiz-lbl" style="margin-left:8px;">${t('quizPrompt')}</span>
+            <div class="segmented" style="background:var(--surface);">
+              <button class="${quizState.dir === 'term2def' ? 'active' : ''}" onclick="setQuizCfg('dir','term2def')">${t('fcDirTerm')}</button>
+              <button class="${quizState.dir === 'def2term' ? 'active' : ''}" onclick="setQuizCfg('dir','def2term')">${t('fcDirDef')}</button>
+            </div>
+          </div>
+          <div class="quiz-row" style="justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="quiz-lbl">${t('quizCount')}</span>
+              <div class="segmented" style="background:var(--surface);">
+                ${[10, 20, 999].map(c => `<button class="${quizState.count === c ? 'active' : ''}" onclick="setQuizCfg('count',${c})">${c === 999 ? (state.uiLang === 'zh' ? '全部 (' + bankLen + ')' : 'All (' + bankLen + ')') : c}</button>`).join('')}
+              </div>
+            </div>
+            <button class="btn-primary" onclick="startQuiz(${isMega})">${t('quizStart')}</button>
+          </div>
+        </div>`;
+
+      if (!quizState.active) {
+        out.innerHTML = setupHtml + `<div class="quiz-stage-card" style="text-align:center; padding:38px 24px;">
+          <div style="font-size:36px; margin-bottom:8px;">🎯</div>
+          <h3 style="font-size:18px; font-weight:800;">${t('quizReady')}</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:8px 0 18px;">${t('quizReadySub')}</p>
+          <button class="btn-primary" onclick="startQuiz(${isMega})">${t('quizStart')}</button>
+        </div>`;
+        return;
+      }
+
+      if (quizState.finished) {
+        const tot = quizState.questions.length, pct = tot ? Math.round((quizState.score / tot) * 100) : 0;
+        const missedHtml = quizState.missed.length
+          ? `<div style="margin-top:20px; text-align:left;"><h4 style="font-size:14px; font-weight:800; color:var(--rose-700); margin-bottom:10px;">❌ (${quizState.missed.length})</h4>
+              ${quizState.missed.map(m => `<div style="padding:10px 14px; border-radius:10px; background:var(--rose-50); border:1px solid var(--rose-100); margin-bottom:8px;">
+                <div style="font-weight:800;">${esc(m.term)}</div><div style="font-size:12.5px; color:var(--text-body); margin-top:2px;">${esc(m.def)}</div>
+              </div>`).join('')}</div>`
+          : `<div style="margin-top:16px; padding:12px; border-radius:10px; background:var(--emerald-50); color:var(--emerald-700); font-weight:800;">${t('quizPerfect')}</div>`;
+        out.innerHTML = setupHtml + `<div class="quiz-stage-card" style="text-align:center;">
+          <div style="font-size:12px; font-weight:800; color:var(--teal-700); text-transform:uppercase;">${t('quizReport')}</div>
+          <div style="font-size:44px; font-weight:900; margin:6px 0;">${quizState.score} / ${tot} <span style="font-size:20px; color:var(--teal-700);">(${pct}%)</span></div>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            ${quizState.missed.length ? `<button class="btn-primary" onclick="startQuiz(${isMega}, quizState.missed)">${t('quizRetryMissed')} (${quizState.missed.length})</button>` : ''}
+            <button class="btn-outline" onclick="startQuiz(${isMega})">${t('quizRestart')}</button>
+          </div>
+          ${missedHtml}
+        </div>`;
+        return;
+      }
+
+      const q = quizState.questions[quizState.idx], tot = quizState.questions.length;
+      const pct = Math.round(((quizState.idx + (quizState.answered ? 1 : 0)) / tot) * 100);
+      const isT2D = quizState.dir === 'term2def';
+      const promptTxt = isT2D ? q.item.term : q.item.def;
+      const ansTxt = isT2D ? q.item.def : q.item.term;
+
+      let bodyHtml = '';
+      if (quizState.type === 'mc') {
+        bodyHtml = `
+          <div class="quiz-options-grid">${q.opts.map(o => {
+            let cls = 'quiz-opt-btn';
+            if (quizState.answered) {
+              if (o.id === q.item.id) cls += ' correct';
+              else if (o.id === quizState.picked) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${quizState.answered ? 'disabled' : ''} onclick="pickQuizOpt('${o.id}')">${esc(isT2D ? o.def : o.term)}</button>`;
+          }).join('')}</div>
+          ${quizState.answered ? `<div class="quiz-feedback-box">
+            <div style="font-weight:800; color:${quizState.picked === q.item.id ? 'var(--emerald-700)' : 'var(--rose-700)'}; margin-bottom:4px;">
+              ${quizState.picked === q.item.id ? t('quizCorrect') : t('quizWrong')}
+            </div>
+            <p><strong>${esc(q.item.term)}</strong>: ${esc(q.item.def)}</p>
+            <div style="text-align:right; margin-top:10px;"><button class="btn-primary" onclick="nextQuizQ()">${quizState.idx + 1 >= tot ? t('quizReport') + ' →' : t('nextBtn')}</button></div>
+          </div>` : ''}`;
+      } else {
+        bodyHtml = quizState.recallRevealed
+          ? `<div class="quiz-feedback-box" style="text-align:center; background:var(--teal-50); border-color:var(--teal-100);">
+              <div style="font-size:18px; font-weight:800; margin-bottom:6px;">${esc(ansTxt)}</div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px; margin-top:16px;">
+              <button class="btn-no" onclick="markRecall(false)">${t('quizMissedBtn')}</button>
+              <button class="btn-ok" onclick="markRecall(true)">${t('quizGotItBtn')}</button>
+            </div>`
+          : `<div style="text-align:center; margin-top:22px;"><button class="btn-primary" onclick="revealRecall()">${t('quizShowAns')}</button></div>`;
+      }
+
+      out.innerHTML = setupHtml + `<div class="quiz-stage-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; font-weight:800;">${quizState.idx + 1} / ${tot}</span>
+          <span class="badge-pill badge-teal">⭐ ${quizState.score}</span>
+        </div>
+        <div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${pct}%;"></div></div>
+        <div style="text-align:center; padding:10px 0;">
+          <span class="badge-pill badge-indigo" style="margin-bottom:8px;">${esc(q.item.section || 'Concept')}</span>
+          <div style="font-size:${isT2D ? '24px' : '16px'}; font-weight:800; line-height:1.38;">${esc(promptTxt)}</div>
+        </div>
+        ${bodyHtml}
+      </div>`;
+    }
+
+    // ==================== TAB 4: Q&A (SOURCE-FIRST) ====================
+    let _qaAllOpen = false;
+    function renderQA() {
+      const u = getActiveUnit();
+      const out = document.getElementById('qa-output');
+      if (!u || !u.qa || !u.qa.length) {
+        out.innerHTML = `<div class="card">${state.uiLang === 'zh' ? '暂无问答条目，可点击右上角 AI 深度重总结或在笔记中添加 Q: / A: 行。' : 'No Q&A items yet. Click AI Deep Summary or include Q: / A: lines.'}</div>`;
+        return;
+      }
+      out.innerHTML = u.qa.map((item, i) => `
+        <div class="qa-card">
+          <button class="qa-btn" onclick="toggleQA(${i})">
+            <div>
+              <span class="badge-pill ${item.isOriginal ? 'badge-amber' : 'badge-indigo'}" style="margin-bottom:6px;">
+                ${item.isOriginal ? t('sourceQ') : t('practiceQ')}
+              </span>
+              <div style="font-weight:700; font-size:15px;">${esc(item.q)}</div>
+            </div>
+            <span class="qa-icon" id="qai-${i}">+</span>
+          </button>
+          <div class="qa-answer" id="qaa-${i}">
+            <div style="font-size:11px; font-weight:800; color:var(--teal-700); text-transform:uppercase; margin-bottom:6px;">${t('modelAns')}</div>
+            <p>${fmtText(item.a || '')}</p>
+          </div>
+        </div>`).join('');
+    }
+    function toggleQA(i) {
+      const a = document.getElementById('qaa-' + i), ic = document.getElementById('qai-' + i);
+      const open = a.classList.toggle('open');
+      ic.textContent = open ? '−' : '+';
+      ic.style.background = open ? '#0f766e' : 'var(--surface-alt)';
+      ic.style.color = open ? '#fff' : 'var(--text-body)';
+    }
+    function toggleAllQA() {
+      _qaAllOpen = !_qaAllOpen;
+      document.querySelectorAll('#qa-output .qa-answer').forEach((a, i) => {
+        a.classList.toggle('open', _qaAllOpen);
+        const ic = document.getElementById('qai-' + i);
+        if (ic) { ic.textContent = _qaAllOpen ? '−' : '+'; ic.style.background = _qaAllOpen ? '#0f766e' : 'var(--surface-alt)'; ic.style.color = _qaAllOpen ? '#fff' : 'var(--text-body)'; }
+      });
+    }
+
+    // ==================== BOOT ====================
+    window.onload = function () {
+      loadState();
+      renderLibrary();
+
+      const dz = document.getElementById('dropzone');
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+      const vp = document.getElementById('mm-viewport');
+      vp.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = vp.getBoundingClientRect();
+        zoomMM(e.deltaY < 0 ? 0.1 : -0.1, e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      vp.addEventListener('mousedown', e => {
+        if (e.target.closest('.mm-node') || e.target.closest('.mm-tool-group') || e.target.closest('a')) return;
+        mmState.dragging = true;
+        mmState.sx = e.clientX - mmState.tx;
+        mmState.sy = e.clientY - mmState.ty;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!mmState.dragging) return;
+        mmState.tx = e.clientX - mmState.sx;
+        mmState.ty = e.clientY - mmState.sy;
+        applyMM();
+      });
+      window.addEventListener('mouseup', () => { mmState.dragging = false; });
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || e.target.closest('.mm-node') || e.target.closest('.mm-tool-group')) return;
+        mmState.dragging = true;
+        mmState.sx = e.touches[0].clientX - mmState.tx;
+        mmState.sy = e.touches[0].clientY - mmState.ty;
+      }, { passive: true });
+      vp.addEventListener('touchmove', e => {
+        if (!mmState.dragging || e.touches.length !== 1) return;
+        mmState.tx = e.touches[0].clientX - mmState.sx;
+        mmState.ty = e.touches[0].clientY - mmState.ty;
+        applyMM();
+      }, { passive: true });
+      vp.addEventListener('touchend', () => { mmState.dragging = false; });
+    };
+  </script>
+</body>
+</html>
